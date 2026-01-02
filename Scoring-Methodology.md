@@ -15,7 +15,7 @@ We use geometric mean instead of arithmetic mean because:
 1. **Different units**: Our tests measure Mops/s, GFLOPS, GB/s, ns, IOPS - arithmetic mean would let high-number tests dominate
 2. **Outlier resistance**: A single bad test doesn't destroy the entire score
 3. **Ratio consistency**: Rankings stay the same regardless of which chip is used as baseline
-4. **Industry standard**: Geekbench, SPEC, and other professional benchmarks use this method
+4. **Commonly used in benchmark suites**: This method is commonly used in professional benchmark suites (e.g., SPEC-style aggregation) and provides statistically sound results
 
 ### Formula
 
@@ -40,7 +40,7 @@ score = 1000 × ⁿ√(ratio₁ × ratio₂ × ... × ratioₙ)
 
 ## Baseline Reference Values (v1.3.2)
 
-All values are **medians from 5 full benchmark runs** on M1 8GB MacBook Air.
+Baseline values are calibrated from the median of 5 full runs on an M1 MacBook Air (8GB), so the M1 base chip scores ~1000 per category by construction.
 
 ### CPU Single-Core
 
@@ -82,7 +82,7 @@ Multi-core uses **dedicated baselines** (not scaled from single-core):
 | Rand Read | 584,000 | IOPS |
 | Rand Write | 3990 | IOPS |
 
-**Note**: Disk baselines are from a 256GB M1 SSD. Larger SSDs (512GB+) have more NAND channels and will score higher. This is expected behavior.
+**Note**: Disk baselines are from a 256GB M1 SSD. Larger SSDs (512GB+) have more NAND channels and will score higher. This is expected behavior. Disk scores use ratio clamping (0.25×–4.0×) to prevent cache/SSD variance from producing unrealistic totals; the report should ideally show both raw and clamped ratios for transparency.
 
 ### GPU (8-core)
 
@@ -118,13 +118,13 @@ To prevent unrealistic scores, disk ratios are **clamped to 0.25x - 4.0x** range
 
 **Example**: If cache causes sequential read of 13 GB/s (6x baseline of 2.2 GB/s), it's clamped to 4x, producing a ratio of 4.0 instead of 6.0.
 
-## Expected Scores by Chip
+## Expected Scores by Chip (Rule-of-Thumb)
 
-Based on relative performance (validated against Geekbench 6 ratios):
+The following scores are **illustrative estimates** based on relative performance (validated against Geekbench 6 ratios). Actual results may vary based on chassis (Air vs Pro), cooling, power mode, and other factors:
 
 | Chip | CPU Single | CPU Multi | Notes |
 |------|------------|-----------|-------|
-| M1 | ~1000 | ~1000 | Baseline |
+| M1 | ~1000 | ~1000 | Baseline (8GB MacBook Air) |
 | M2 | ~1100 | ~1160 | +10% single, +16% multi |
 | M3 | ~1290 | ~1380 | +29% single, +38% multi |
 | M4 | ~1600 | ~1740 | +60% single, +74% multi |
@@ -132,7 +132,11 @@ Based on relative performance (validated against Geekbench 6 ratios):
 | M1 Max | ~1010 | ~1460 | Same as Pro |
 | M1 Ultra | ~1010 | ~2180 | 2x M1 Max cores |
 
-**Note**: Multi-core scores scale with core count. An M2 Pro with 12 cores will outscore M2 base significantly in multi-core tests.
+**Important Notes:**
+- Multi-core scores scale with core count and power limits
+- Results vary significantly between chassis types (MacBook Air vs MacBook Pro vs Mac Studio)
+- Thermal throttling can reduce scores in sustained workloads
+- Actual performance depends on specific configuration and workload characteristics
 
 ## Quick Mode Accuracy
 
