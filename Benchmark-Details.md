@@ -65,38 +65,61 @@ Unified memory subsystem performance.
 
 ## Disk
 
-Storage performance with cache bypass.
+Storage performance with cache bypass. Patterns are **NovaBench-compatible** for direct comparison.
+
+### Why NovaBench-Compatible?
+
+We align with [NovaBench](https://novabench.com/) patterns to enable meaningful cross-tool comparisons:
+- **Sequential**: 4MB blocks (NovaBench uses up to 8 simultaneous)
+- **Random**: 4KB blocks, QD1 (one operation at a time)
+- **All metrics in MB/s** for consistency
 
 ### Setup
 - Creates a unique temp directory per run
 - Uses O_NOFOLLOW to prevent symlink attacks
 - Uses F_NOCACHE to bypass the filesystem cache
+- Uses F_FULLFSYNC to force sync to physical media
 
 ### Sequential Write
-- 4 MB chunks into a 128 MB (quick) or 512 MB (normal) file
+- 4 MB chunks into a 256 MB (quick) or 512 MB (normal) file
+- Cache bypass + final sync
 - Metric: MB/s
 
 ### Sequential Read
-- 4 MB chunks from a 128 MB (quick) or 512 MB (normal) file
+- 4 MB chunks from a 256 MB (quick) or 512 MB (normal) file
+- File is synced before reading to ensure cold read
 - Metric: MB/s
 
 ### Random Write
 - 4 KB writes at random offsets in a 256 MB sparse file
-- Metric: IOPS
+- QD1 pattern (one I/O at a time)
+- Metric: MB/s (converted from IOPS × 4KB / 1MB)
 
 ### Random Read
 - 4 KB reads at random offsets in a 256 MB file
-- Metric: IOPS
+- QD1 pattern (one I/O at a time)
+- Metric: MB/s (converted from IOPS × 4KB / 1MB)
 
 ### Disk Parameters
 
 | Parameter | Quick Mode | Normal Mode |
 |-----------|------------|-------------|
-| Sequential file size | 128 MB | 512 MB |
+| Sequential file size | 256 MB | 512 MB |
 | Sequential chunk size | 4 MB | 4 MB |
 | Random file size | 256 MB | 256 MB |
 | Random block size | 4 KB | 4 KB |
-| Random operations | 1,000 | 5,000 |
+| Random operations | 500 | 2,000 |
+
+### Comparison with NovaBench
+
+| Metric | Our Tool | NovaBench M1 | Notes |
+|--------|----------|--------------|-------|
+| Seq Read | ~2900 MB/s | 3356 MB/s | NovaBench uses QD8 |
+| Seq Write | ~500-1000 MB/s | 3279 MB/s | Our F_FULLFSYNC is stricter |
+| Rand Read | ~195 MB/s | 166 MB/s | Similar |
+| Rand Write | ~19 MB/s | 761 MB/s | Our cache bypass is stricter |
+
+**Note**: Our tool prioritizes accurate measurement of **actual disk performance** over optimistic numbers. NovaBench may include some cache effects in its measurements.
 
 ## GPU (Metal)
 

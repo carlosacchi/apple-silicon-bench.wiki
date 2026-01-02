@@ -38,7 +38,7 @@ This is mathematically equivalent to:
 score = 1000 × ⁿ√(ratio₁ × ratio₂ × ... × ratioₙ)
 ```
 
-## Baseline Reference Values (v1.3.2)
+## Baseline Reference Values (v1.4.0)
 
 Baseline values are calibrated from the median of 5 full runs on an M1 MacBook Air (8GB), so the M1 base chip scores ~1000 per category by construction.
 
@@ -75,14 +75,20 @@ Multi-core uses **dedicated baselines** (not scaled from single-core):
 
 ### Disk
 
-| Test | Baseline | Unit |
-|------|----------|------|
-| Seq Read | 2200 | MB/s |
-| Seq Write | 991 | MB/s |
-| Rand Read | 584,000 | IOPS |
-| Rand Write | 3990 | IOPS |
+As of v1.4.0, disk baselines are aligned with [NovaBench](https://novabench.com/) M1 measurements for cross-tool comparability. All metrics are now in MB/s.
 
-**Note**: Disk baselines are from a 256GB M1 SSD. Larger SSDs (512GB+) have more NAND channels and will score higher. This is expected behavior. Disk scores use ratio clamping (0.25×–4.0×) to prevent cache/SSD variance from producing unrealistic totals; the report should ideally show both raw and clamped ratios for transparency.
+| Test | Baseline | Unit | Pattern |
+|------|----------|------|---------|
+| Seq Read | 3356 | MB/s | 4MB blocks |
+| Seq Write | 3279 | MB/s | 4MB blocks |
+| Rand Read | 166 | MB/s | 4KB QD1 |
+| Rand Write | 761 | MB/s | 4KB QD1 |
+
+**Technical Notes**:
+- Sequential: 4MB blocks with cache bypass (F_NOCACHE) and final sync (F_FULLFSYNC)
+- Random: 4KB blocks, QD1 pattern (one I/O at a time), converted from IOPS to MB/s
+- Our tool uses stricter cache bypass than NovaBench, so raw values may be lower
+- Disk scores use ratio clamping (0.25×–4.0×) to prevent SSD variance from producing unrealistic totals
 
 ### GPU (8-core)
 

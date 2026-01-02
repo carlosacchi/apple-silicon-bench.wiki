@@ -1,0 +1,110 @@
+# Roadmap
+
+This page outlines planned features for Apple Silicon Bench.
+
+## Versioning Policy
+
+Starting from v2.0.0, we follow a **feature-based major versioning** scheme:
+- **Major (X.0.0)**: New benchmark category or significant feature addition
+- **Minor (X.Y.0)**: Enhancements to existing features, new options
+- **Patch (X.Y.Z)**: Bug fixes, documentation, baseline calibration
+
+## Completed
+
+### v1.3.0 - GPU Benchmark (Metal) ✅
+- Metal compute shaders benchmark (matrix multiplication)
+- Image processing tests (Gaussian blur, Sobel edge detection)
+- Particle physics simulation
+
+### v1.4.0 - NovaBench-Compatible Disk Patterns ✅
+- Disk metrics now use MB/s consistently
+- Baselines aligned with NovaBench M1 measurements
+- 4MB sequential blocks, 4KB random QD1 pattern
+
+---
+
+## Planned Releases
+
+### v2.0.0 - AI & Machine Learning
+**Status**: Planned
+
+Neural Engine and ML performance benchmarks:
+- Neural Engine benchmark (CoreML inference with bundled MobileNet ~500KB)
+- BNNS (Basic Neural Network Subroutines) operations
+- Image classification speed test
+
+---
+
+### v3.0.0 - Power & Efficiency
+**Status**: Planned
+
+Power monitoring and efficiency metrics:
+- Real-time power consumption monitoring (Watts)
+- Power efficiency score (GFLOPS per Watt)
+- Battery drain test for MacBooks
+- Enhanced thermal throttling analysis
+
+---
+
+### v4.0.0 - Media Engine
+**Status**: Planned
+
+Hardware video encode/decode benchmarks:
+- ProRes encode/decode benchmark (VideoToolbox)
+- HEVC/H.264 hardware encoding speed (VideoToolbox)
+- Hardware decoder throughput test
+
+---
+
+### v5.0.0 - Real-World Workloads
+**Status**: Planned
+
+Practical application benchmarks:
+- Swift project compile-time benchmark (requires Xcode on system)
+- Archive compression (Compression.framework: LZMA, LZ4, ZLIB)
+- JavaScriptCore parsing and execution benchmark
+- Mixed workload simulation (concurrent disk+memory+CPU operations)
+
+---
+
+### v6.0.0 - Advanced Memory
+**Status**: Planned
+
+Detailed memory subsystem analysis:
+- Cache latency tests (L1, L2, L3 separately)
+- Memory bandwidth per core type (P-core vs E-core)
+- NUMA-aware memory access patterns
+
+---
+
+## Enhancement Backlog (Minor Versions)
+
+These improvements may be released as minor versions between major releases:
+
+| Feature | Description | Target |
+|---------|-------------|--------|
+| GPU Memory Transfer | Unified Memory bandwidth (CPU-GPU transfer) | v1.5.0 |
+| Stereo Matching | Depth estimation GPU benchmark | v1.6.0 |
+| Rosetta 2 Detection | Warn if running under emulation | v1.5.0 |
+| Custom Profiles | Save/load benchmark configurations | v2.1.0 |
+
+---
+
+## Future (Long-Term)
+
+Features for consideration in future major versions:
+
+- **Online Leaderboard**: Community comparisons and rankings
+- **Historical Tracking**: Performance trends over time for your machine
+- **USB/Thunderbolt**: External device bandwidth testing
+- **Geekbench Export**: Compatible score export format for comparison
+
+---
+
+## Contributing
+
+Have a feature request? Open an issue on [GitHub](https://github.com/carlosacchi/apple-silicon-bench/issues).
+
+## Version History
+
+See the [CHANGELOG](https://github.com/carlosacchi/apple-silicon-bench/blob/main/CHANGELOG.md) for detailed release notes.
