@@ -2,6 +2,10 @@
 
 ## Scores
 
+### Why is my M1 scoring ~2800 instead of ~1000?
+
+You're using an old version with incorrect baselines. Update to **v1.3.2 or later** which has correctly calibrated baselines from real M1 measurements.
+
 ### Why is my score different on each run?
 
 Normal variance of 2-5% is expected due to:
@@ -20,14 +24,25 @@ For best results:
 
 The baseline reflects typical M1 results, but individual systems vary. A score between roughly 950 and 1050 on an M1 is normal.
 
-### Why is the disk score so variable?
+### Why is my Disk score very high (>2000)?
+
+**Cache effects**. The filesystem cache can make sequential reads appear 5-10x faster than actual SSD speed, even with `F_NOCACHE`.
+
+Since v1.3.2, disk ratios are clamped to 4.0x maximum to prevent this. If you're still seeing very high scores, use full mode (not `--quick`) for more accurate results.
+
+### Why is my Disk score variable?
 
 Disk benchmarks depend on:
-- SSD model and free space
+- SSD model and capacity (256GB vs 512GB+ have different speeds)
+- Free space available
 - Filesystem state
 - Other I/O activity
 
-Even with cache bypass, some variance is expected.
+Variance of ±10-20% on disk tests is normal.
+
+### Why is my GPU score low in quick mode?
+
+Quick mode tests are too short for the GPU to reach steady-state throughput. The Particles test especially needs longer runs to warm up. Use full mode for accurate GPU scores.
 
 ## Benchmarks
 
@@ -68,19 +83,23 @@ Compare normal vs stress results to understand sustained performance.
 
 ### Why use a geometric mean for scores?
 
-Geometric mean handles mixed units correctly and prevents outliers from dominating the category score.
+Geometric mean handles mixed units correctly and prevents outliers from dominating the category score. It's the industry standard (used by Geekbench, SPEC, etc.).
 
 ### How does cache bypass work in disk tests?
 
-Disk benchmarks use `fcntl(fd, F_NOCACHE, 1)` to bypass the file system cache and measure actual storage performance.
+Disk benchmarks use `fcntl(fd, F_NOCACHE, 1)` to bypass the file system cache and measure actual storage performance. However, some caching can still occur at the SSD controller level.
 
 ### Why are Metal shaders compiled at runtime?
 
 Swift Package Manager does not build `.metal` files by default. The shaders are embedded as source strings and compiled at runtime for portability.
 
-### How is multi-core score normalized?
+### How are multi-core scores calculated?
 
-Multi-core baselines are scaled by core count. See [Scoring Methodology](Scoring-Methodology) for the formula.
+Multi-core uses **dedicated baseline values** measured from real M1 8-core runs. Chips with more cores (Pro/Max/Ultra variants) will naturally score higher because they have more raw throughput.
+
+### What is ratio clamping?
+
+For Disk benchmarks, the ratio between measured value and baseline is clamped to 0.25x - 4.0x range. This prevents cache effects or SSD variance from producing unrealistic scores (like 6000+ on a disk benchmark).
 
 ## Troubleshooting
 
@@ -105,3 +124,21 @@ Reports are written after a successful run to:
 ```
 
 Check write permissions and ensure the run completed.
+
+### Score much higher than expected
+
+- **Disk**: Likely cache effects. Run full mode, not quick. v1.3.2+ clamps this.
+- **Memory**: Normal variance, memory bandwidth is fairly consistent.
+
+### Score much lower than expected
+
+- **All categories**: Check thermal state (look for yellow/orange/red indicators). Throttling reduces performance.
+- **CPU**: Background processes consuming CPU. Close apps and retry.
+- **Disk**: Low free space (<10%) can degrade SSD performance.
+- **GPU**: Other apps using GPU. Close graphics-intensive apps.
+
+### Inconsistent scores between runs
+
+- Variance of ±5% is normal for CPU/Memory/GPU
+- Variance of ±10-20% on disk tests is normal due to cache/filesystem state
+- High variance (>20%) suggests thermal throttling or background activity

@@ -1,43 +1,97 @@
 # Scoring Methodology
 
-This page explains how scores are calculated.
+This page explains how Apple Silicon Bench calculates benchmark scores.
 
 ## Overview
 
-Each category produces a normalized score where:
-- 1000 points = M1 base chip baseline
-- Higher is better
-- Lower is worse
+- **Baseline**: M1 base chip (8-core CPU, 8-core GPU) = 1000 points per category
+- **Method**: Geometric mean of ratios
+- **Calibration**: Median of 5 real M1 runs (full mode, not quick)
 
-## Category Scores (Geometric Mean)
+## Why Geometric Mean?
 
-For each test i in a category, we compute a ratio r_i:
-- Higher-is-better metrics: r_i = value / baseline
-- Lower-is-better metrics (latency): r_i = baseline / value
+We use geometric mean instead of arithmetic mean because:
 
-The category score is the geometric mean of these ratios:
+1. **Different units**: Our tests measure Mops/s, GFLOPS, GB/s, ns, IOPS - arithmetic mean would let high-number tests dominate
+2. **Outlier resistance**: A single bad test doesn't destroy the entire score
+3. **Ratio consistency**: Rankings stay the same regardless of which chip is used as baseline
+4. **Industry standard**: Geekbench, SPEC, and other professional benchmarks use this method
 
-```
-CategoryScore = 1000 * exp( (sum ln(r_i)) / n )
-```
+### Formula
 
-Where n is the number of successful tests in the category.
-
-### Why Geometric Mean
-
-- Prevents a single outlier from dominating
-- Handles mixed units (GFLOPS, MB/s, ns) correctly
-- Standard practice in benchmarking
-
-## Multi-Core Scaling
-
-Multi-core tests use single-core baselines scaled by core count:
+For each test in a category:
 
 ```
-multiReference = singleCoreBaseline * 8 * (coreCount / 8)
+ratio = measured_value / baseline_value    (for higher-is-better metrics)
+ratio = baseline_value / measured_value    (for lower-is-better metrics like latency)
 ```
 
-This makes an 8-core M1 score around 1000 at baseline and scales fairly for 10-core, 12-core, etc.
+Category score:
+
+```
+score = 1000 × exp(mean(ln(ratio₁), ln(ratio₂), ..., ln(ratioₙ)))
+```
+
+This is mathematically equivalent to:
+
+```
+score = 1000 × ⁿ√(ratio₁ × ratio₂ × ... × ratioₙ)
+```
+
+## Baseline Reference Values (v1.3.2)
+
+All values are **medians from 5 full benchmark runs** on M1 8GB MacBook Air.
+
+### CPU Single-Core
+
+| Test | Baseline | Unit |
+|------|----------|------|
+| Integer | 1570 | Mops/s |
+| Float | 126.8 | Mops/s |
+| SIMD | 8.84 | GFLOPS |
+| Crypto | 1480 | MB/s |
+| Compression | 498.57 | MB/s |
+
+### CPU Multi-Core (8 cores)
+
+Multi-core uses **dedicated baselines** (not scaled from single-core):
+
+| Test | Baseline | Unit |
+|------|----------|------|
+| Integer | 9940 | Mops/s |
+| Float | 803 | Mops/s |
+| SIMD | 6.18 | GFLOPS |
+| Crypto | 6590 | MB/s |
+| Compression | 2690 | MB/s |
+
+### Memory
+
+| Test | Baseline | Unit | Direction |
+|------|----------|------|-----------|
+| Read | 55.97 | GB/s | Higher is better |
+| Write | 25.59 | GB/s | Higher is better |
+| Copy | 27.84 | GB/s | Higher is better |
+| Latency | 54.95 | ns | Lower is better |
+
+### Disk
+
+| Test | Baseline | Unit |
+|------|----------|------|
+| Seq Read | 2200 | MB/s |
+| Seq Write | 991 | MB/s |
+| Rand Read | 584,000 | IOPS |
+| Rand Write | 3990 | IOPS |
+
+**Note**: Disk baselines are from a 256GB M1 SSD. Larger SSDs (512GB+) have more NAND channels and will score higher. This is expected behavior.
+
+### GPU (8-core)
+
+| Test | Baseline | Unit |
+|------|----------|------|
+| Compute | 149.2 | GFLOPS |
+| Particles | 909.74 | Mparts/s |
+| Blur | 1870 | MP/s |
+| Edge | 5410 | MP/s |
 
 ## Total Score Weights
 
@@ -53,57 +107,47 @@ The total score is a weighted average of category scores:
 
 If you run a subset of categories with `--only`, weights are normalized to sum to 100% across the categories that ran.
 
+## Ratio Clamping (Disk Only)
+
+Disk benchmarks are highly variable due to:
+- SSD capacity differences (256GB vs 1TB = different NAND channels)
+- Cache effects (especially sequential reads)
+- Volume state (free space, APFS compression)
+
+To prevent unrealistic scores, disk ratios are **clamped to 0.25x - 4.0x** range.
+
+**Example**: If cache causes sequential read of 13 GB/s (6x baseline of 2.2 GB/s), it's clamped to 4x, producing a ratio of 4.0 instead of 6.0.
+
+## Expected Scores by Chip
+
+Based on relative performance (validated against Geekbench 6 ratios):
+
+| Chip | CPU Single | CPU Multi | Notes |
+|------|------------|-----------|-------|
+| M1 | ~1000 | ~1000 | Baseline |
+| M2 | ~1100 | ~1160 | +10% single, +16% multi |
+| M3 | ~1290 | ~1380 | +29% single, +38% multi |
+| M4 | ~1600 | ~1740 | +60% single, +74% multi |
+| M1 Pro (10-core) | ~1010 | ~1460 | Same single, +46% multi |
+| M1 Max | ~1010 | ~1460 | Same as Pro |
+| M1 Ultra | ~1010 | ~2180 | 2x M1 Max cores |
+
+**Note**: Multi-core scores scale with core count. An M2 Pro with 12 cores will outscore M2 base significantly in multi-core tests.
+
+## Quick Mode Accuracy
+
+Quick mode (~3 seconds per test) produces less accurate results due to:
+- Shorter warm-up period
+- Fewer iterations for averaging
+- More cache influence on disk tests
+- GPU tests don't reach steady-state throughput
+
+For accurate comparisons, use full mode (default 10 seconds) or stress mode (60 seconds).
+
 ## Handling Failed Tests
 
 - Tests with value 0 are excluded from the category score
 - If all tests in a category fail, that category scores 0
-
-## Baseline Reference Values (M1)
-
-These values are used for normalization. Units must match the benchmark outputs.
-
-### CPU Single-Core
-| Test | Baseline | Unit |
-|------|----------|------|
-| Integer | 38 | Mops/s |
-| Float | 32 | Mops/s |
-| SIMD | 8 | GFLOPS |
-| Crypto | 1500 | MB/s |
-| Compression | 500 | MB/s |
-
-### Memory
-| Test | Baseline | Unit | Direction |
-|------|----------|------|-----------|
-| Read | 1.5 | GB/s | Higher is better |
-| Write | 1.2 | GB/s | Higher is better |
-| Copy | 26 | GB/s | Higher is better |
-| Latency | 170 | ns | Lower is better |
-
-### Disk
-| Test | Baseline | Unit |
-|------|----------|------|
-| Sequential Read | 14000 | MB/s |
-| Sequential Write | 1100 | MB/s |
-| Random Read | 22000 | IOPS |
-| Random Write | 5700 | IOPS |
-
-### GPU (Metal)
-| Test | Baseline | Unit |
-|------|----------|------|
-| Compute (Matrix) | 150 | GFLOPS |
-| Particles | 290 | Mparts/s |
-| Blur | 1700 | MP/s |
-| Edge Detection | 4300 | MP/s |
-
-Notes:
-- CPU and memory baselines were calibrated from M1 base runs in normal mode.
-- Disk and GPU baselines were calibrated from M1 base runs and are currently aligned with quick-mode reference numbers.
-- Baselines may be adjusted in future releases as workloads evolve.
-
-## Partial Runs and Quick Mode
-
-- Quick mode reduces duration and may increase variance
-- Partial runs still produce a total score, normalized to the categories that ran
 
 ## Source Code
 
