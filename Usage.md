@@ -22,6 +22,36 @@ osx-bench run --duration 30
 osx-bench run -d 30
 ```
 
+### Advanced Profiling (v2.1.0+)
+
+```bash
+# Run with advanced profiling
+osx-bench run --advanced
+
+# Quick advanced profiling
+osx-bench run --quick --advanced
+```
+
+Advanced profiling adds:
+- Memory stride sweep + block-size sweep (cache boundary detection)
+- Disk queue depth matrix (parallelism analysis)
+- CPU thread scaling (efficiency metric)
+
+See [Advanced Profiling](Advanced-Profiling) for details.
+
+### AI/ML Benchmark (v2.0.0+)
+
+```bash
+# Run AI benchmark only
+osx-bench run --only ai
+
+# Use custom CoreML model
+osx-bench run --model-path /path/to/model.mlmodelc
+
+# Skip AI if model not cached (offline mode)
+osx-bench run --offline
+```
+
 ### Selective Runs
 
 ```bash
