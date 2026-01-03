@@ -72,7 +72,7 @@ osx-bench run --export results.json
 ```
 
 The exported JSON omits the machine ID for privacy.
-It currently includes standard benchmark results and scores only (advanced profiling results are HTML-only for now).
+If advanced profiling is enabled, an `advanced_profiles.json` file is also written next to the export path.
 
 ## System Info
 
