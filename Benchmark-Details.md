@@ -63,6 +63,8 @@ Unified memory subsystem performance.
 - 32 MB working set, 10M accesses
 - Metric: ns (lower is better)
 
+**Note**: Advanced profiling adds stride throughput and block-size sweeps for empirical cache boundary detection. Those sweeps report throughput vs stride/size, not latency.
+
 ## Disk
 
 Storage performance with cache bypass. Patterns are **NovaBench-compatible** for direct comparison.
@@ -109,6 +111,15 @@ We align with [NovaBench](https://novabench.com/) patterns to enable meaningful 
 | Random file size | 512 MB | 1 GB |
 | Random block size | 4 KB | 4 KB |
 | Random operations | 500 | 2,000 |
+
+### Disk I/O Volume (per iteration)
+
+Disk tests run repeatedly for the selected duration, so total bytes scale with duration and drive speed. Per iteration of each subtest:
+- **Sequential write/read**: writes/reads the sequential file size (256/512 MB) in 4 MB blocks, then syncs
+- **Random write**: 500/2,000 operations of 4 KB each (about 2 MB / 8 MB total), then final sync
+- **Random read**: 500/2,000 operations of 4 KB each (about 2 MB / 8 MB total); each iteration also creates and syncs a 512 MB / 1 GB file to keep reads cold
+
+Cache bypass is best-effort; macOS VM and SSD controller caches can still influence results.
 
 ### Comparison with NovaBench
 

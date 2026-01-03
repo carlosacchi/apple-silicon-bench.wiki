@@ -33,7 +33,7 @@ osx-bench run --quick --advanced
 ```
 
 Advanced profiling adds:
-- Memory stride sweep + block-size sweep (cache boundary detection)
+- Memory stride throughput sweep + block-size sweep (empirical cache boundary detection)
 - Disk queue depth matrix (parallelism analysis)
 - CPU thread scaling (efficiency metric)
 
@@ -72,6 +72,7 @@ osx-bench run --export results.json
 ```
 
 The exported JSON omits the machine ID for privacy.
+It currently includes standard benchmark results and scores only (advanced profiling results are HTML-only for now).
 
 ## System Info
 

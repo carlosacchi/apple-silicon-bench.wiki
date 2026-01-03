@@ -35,7 +35,7 @@ osx-bench info --extended
 
 - CPU single-core and multi-core tests
 - GPU Metal compute tests
-- Memory bandwidth and latency tests
+- Memory bandwidth and latency (pointer-chase) tests
 - Disk sequential and random I/O tests
 - Thermal state tracking
 - Local HTML report saved to `~/Desktop/OSX-Bench-Reports/`

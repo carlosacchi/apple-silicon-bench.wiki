@@ -87,7 +87,16 @@ Geometric mean handles mixed units correctly and prevents outliers from dominati
 
 ### How does cache bypass work in disk tests?
 
-Disk benchmarks use `fcntl(fd, F_NOCACHE, 1)` to bypass the file system cache and measure actual storage performance. However, some caching can still occur at the SSD controller level.
+Disk benchmarks use `fcntl(fd, F_NOCACHE, 1)` and F_FULLFSYNC (for write phases) to reduce filesystem caching and measure actual storage performance. This is best-effort; macOS VM and SSD controller caches can still influence results.
+
+Disk test parameters:
+- **Sequential**: 256/512 MB file, 4 MB blocks, final sync
+- **Random**: 512 MB / 1 GB file, 4 KB blocks, 500/2,000 ops, final sync
+- **Advanced QD matrix**: 4 KB blocks, 256/512 MB file, fixed ops per QD (100/500); read tests prefill and sync
+
+Approx write volume for advanced QD matrix:
+- Quick: ~0.8 GB prefill writes + ~8 MB of random ops
+- Normal: ~3.0 GB prefill writes + ~123 MB of random ops
 
 ### Why are Metal shaders compiled at runtime?
 

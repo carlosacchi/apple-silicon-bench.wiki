@@ -68,7 +68,7 @@ Practical application benchmarks:
 **Status**: Planned
 
 Detailed memory subsystem analysis:
-- Cache latency tests (L1, L2, L3 separately)
+- Cache latency tests (L1/L2/SLC or last-level cache)
 - Memory bandwidth per core type (P-core vs E-core)
 - NUMA-aware memory access patterns
 
@@ -84,6 +84,10 @@ These improvements may be released as minor versions between major releases:
 | Stereo Matching | Depth estimation GPU benchmark | v1.6.0 |
 | Rosetta 2 Detection | Warn if running under emulation | v1.5.0 |
 | Custom Profiles | Save/load benchmark configurations | v2.1.0 |
+| Advanced JSON Export | Include advanced profiling results in JSON output | TBD |
+| Advanced Repeat/Median | Run multiple advanced iterations and report median | TBD |
+| CPU Scaling Split | Show efficiency up to P-core count and beyond | TBD |
+| Memory Latency Sweep | Pointer-chasing across working-set sizes/strides | TBD |
 
 ---
 

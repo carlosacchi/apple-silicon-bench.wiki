@@ -119,6 +119,7 @@ As of v1.4.1, disk baselines measure **actual disk performance** with strict cac
 - Sequential: 4MB blocks with cache bypass (F_NOCACHE) and final sync (F_FULLFSYNC)
 - Random: 4KB blocks, QD1 pattern, 1GB file to exceed unified memory cache
 - F_NOCACHE applied BEFORE writing to prevent cache population
+- Cache bypass is best-effort; VM and SSD controller caches can still influence results (see FAQ)
 - Values are lower than NovaBench because we measure real disk I/O, not cache
 - Disk scores use ratio clamping (0.25×–4.0×) to handle SSD variance
 
