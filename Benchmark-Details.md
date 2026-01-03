@@ -106,20 +106,20 @@ We align with [NovaBench](https://novabench.com/) patterns to enable meaningful 
 |-----------|------------|-------------|
 | Sequential file size | 256 MB | 512 MB |
 | Sequential chunk size | 4 MB | 4 MB |
-| Random file size | 256 MB | 256 MB |
+| Random file size | 512 MB | 1 GB |
 | Random block size | 4 KB | 4 KB |
 | Random operations | 500 | 2,000 |
 
 ### Comparison with NovaBench
 
-| Metric | Our Tool | NovaBench M1 | Notes |
-|--------|----------|--------------|-------|
-| Seq Read | ~2900 MB/s | 3356 MB/s | NovaBench uses QD8 |
-| Seq Write | ~500-1000 MB/s | 3279 MB/s | Our F_FULLFSYNC is stricter |
-| Rand Read | ~195 MB/s | 166 MB/s | Similar |
-| Rand Write | ~19 MB/s | 761 MB/s | Our cache bypass is stricter |
+| Metric | Our Tool (M1) | NovaBench M1 | Why Different |
+|--------|---------------|--------------|---------------|
+| Seq Read | ~2180 MB/s | 3356 MB/s | We use F_NOCACHE |
+| Seq Write | ~700 MB/s | 3279 MB/s | We use F_FULLFSYNC |
+| Rand Read | ~43 MB/s | 166 MB/s | 1GB file exceeds cache |
+| Rand Write | ~17 MB/s | 761 MB/s | F_NOCACHE + final sync |
 
-**Note**: Our tool prioritizes accurate measurement of **actual disk performance** over optimistic numbers. NovaBench may include some cache effects in its measurements.
+**Note**: Our tool measures **actual disk performance** (what you'd see in real workloads), not cache throughput. NovaBench numbers include filesystem cache effects, which makes them higher but less representative of sustained I/O performance.
 
 ## GPU (Metal)
 
