@@ -20,6 +20,9 @@ osx-bench run --stress
 # Custom duration per category
 osx-bench run --duration 30
 osx-bench run -d 30
+
+# Non-interactive (CI) - auto-accept privacy policy
+osx-bench run --auto-accept
 ```
 
 ### Advanced Profiling (v2.1.0+)
