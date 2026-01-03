@@ -10,6 +10,7 @@ Apple Silicon Bench is a native macOS benchmark tool focused on Apple Silicon Ma
 - [Scoring Methodology](Scoring-Methodology) - How scores are calculated
 - [System Info and Privacy](System-Info-and-Privacy) - Data collected and sensitivity
 - [FAQ](FAQ) - Common questions and troubleshooting
+- [Roadmap](Roadmap) - Planned features and versioning
 
 ## Quick Start
 
