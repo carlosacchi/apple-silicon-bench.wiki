@@ -21,19 +21,16 @@ Starting from v2.0.0, we follow a **feature-based major versioning** scheme:
 - Baselines aligned with NovaBench M1 measurements
 - 4MB sequential blocks, 4KB random QD1 pattern
 
+### v2.0.0 - AI & Machine Learning ✅
+- CoreML inference benchmark (CPU, GPU, Neural Engine)
+- BNNS matrix operations via Accelerate framework
+- AI Score reported separately from Total Score (like Geekbench AI)
+- Model download system with SHA256 verification
+- `--model-path` and `--offline` options
+
 ---
 
 ## Planned Releases
-
-### v2.0.0 - AI & Machine Learning
-**Status**: Planned
-
-Neural Engine and ML performance benchmarks:
-- Neural Engine benchmark (CoreML inference with bundled MobileNet ~500KB)
-- BNNS (Basic Neural Network Subroutines) operations
-- Image classification speed test
-
----
 
 ### v3.0.0 - Power & Efficiency
 **Status**: Planned

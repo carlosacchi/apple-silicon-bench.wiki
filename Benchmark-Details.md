@@ -148,6 +148,71 @@ Integrated GPU compute benchmarks using Metal.
 - Metal shaders are compiled at runtime
 - If Metal is unavailable, GPU tests return 0 and are scored as "Failed"
 
+## AI/ML (v2.0.0+)
+
+Neural Engine and machine learning inference benchmarks using CoreML and Accelerate.
+
+### Why a Separate AI Score?
+
+The AI/ML score is **not included** in the Total Score. This mirrors Geekbench AI's approach:
+- AI workloads have different characteristics than traditional benchmarks
+- Neural Engine performance varies significantly between chip generations
+- Users may care about AI performance independently from general compute
+
+### CoreML Inference Tests
+
+All CoreML tests use the same model (MobileNetV2 image classification) with different compute units:
+
+#### CPU Inference
+- **What**: CoreML inference using CPU-only
+- **Compute Units**: `.cpuOnly`
+- **Metric**: IPS (inferences per second)
+- **Measures**: CPU's ability to run ML models without GPU/ANE
+
+#### GPU Inference
+- **What**: CoreML inference using GPU
+- **Compute Units**: `.cpuAndGPU`
+- **Metric**: IPS (inferences per second)
+- **Measures**: GPU's ability to accelerate ML inference
+
+#### Neural Engine Inference
+- **What**: CoreML inference with Neural Engine
+- **Compute Units**: `.all` (CoreML schedules to ANE when beneficial)
+- **Metric**: IPS (inferences per second)
+- **Measures**: ANE throughput for supported operations
+
+### BNNS (Accelerate Framework)
+
+- **What**: Matrix multiplication using vDSP
+- **Size**: 512×512 (quick) or 1024×1024 (normal)
+- **Metric**: GFLOPS
+- **Measures**: CPU vector math performance for ML workloads
+
+### AI Model Management
+
+The benchmark downloads a CoreML model (~5MB) on first run:
+- **Model**: MobileNetV2 image classification
+- **Cache**: `~/Library/Application Support/osx-bench/models/`
+- **Verification**: SHA256 hash check for integrity
+- **Offline mode**: Use `--offline` to skip if model not cached
+- **Custom model**: Use `--model-path` for local models
+
+### AI Test Parameters
+
+| Parameter | Quick Mode | Normal Mode |
+|-----------|------------|-------------|
+| Warmup iterations | 5 | 20 |
+| Min iterations | 5 | 10 |
+| Max iterations | 1,000 | 10,000 |
+| BNNS matrix size | 512×512 | 1024×1024 |
+
+### AI Notes
+
+- Neural Engine availability depends on macOS version and chip
+- CoreML decides layer scheduling - not all operations run on ANE even with `.all`
+- Input is synthetic (deterministic pattern for reproducibility)
+- Results comparable to Geekbench AI methodology (see Geekbench AI Workloads paper)
+
 ## Thermal Monitoring
 
 Thermal state is tracked during a run using the macOS public API:

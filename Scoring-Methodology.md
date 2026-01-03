@@ -145,6 +145,53 @@ The total score is a weighted average of category scores:
 
 If you run a subset of categories with `--only`, weights are normalized to sum to 100% across the categories that ran.
 
+**Important**: AI/ML score is NOT included in the Total Score (see below).
+
+## AI/ML Score (v2.0.0+)
+
+### Separate Scoring
+
+The AI/ML benchmark produces a **separate score** that is NOT included in the Total Score. This design mirrors Geekbench AI, which reports AI performance independently from the main Geekbench score.
+
+**Rationale:**
+- AI workloads have fundamentally different characteristics
+- Neural Engine performance varies dramatically between chip generations
+- Many users care about AI performance as a distinct metric
+- Mixing AI with traditional scores would skew comparisons
+
+### AI Score Calculation
+
+The AI score uses the same geometric mean methodology as other categories:
+
+```
+AI Score = 1000 × ⁿ√(ratio_cpu × ratio_gpu × ratio_ane × ratio_bnns)
+```
+
+### AI Baseline Reference Values (v2.0.0)
+
+**Note**: These are placeholder values that will be calibrated from real M1 runs once the CoreML model is deployed.
+
+| Test | Baseline | Unit |
+|------|----------|------|
+| CPU Inference | 45 | IPS |
+| GPU Inference | 180 | IPS |
+| Neural Engine | 350 | IPS |
+| BNNS | 25 | GFLOPS |
+
+### Comparison with Geekbench AI
+
+Our AI benchmark methodology aligns with Geekbench AI in several ways:
+
+| Aspect | Apple Silicon Bench | Geekbench AI |
+|--------|---------------------|--------------|
+| Separate from Total | Yes | Yes |
+| Backend separation | CPU/GPU/ANE | CPU/GPU/NPU |
+| Scoring method | Geometric mean | Geometric mean |
+| Model type | MobileNetV2 | Various (MobileNet, ResNet, etc.) |
+| Precision tiers | FP32 (via CoreML) | FP32/FP16/INT8 |
+
+For more details on Geekbench AI methodology, see the [Geekbench AI Workloads paper](https://www.geekbench.com/doc/geekbench-ai-workloads.pdf).
+
 ## Ratio Clamping (Disk Only)
 
 Disk benchmarks are highly variable due to:
