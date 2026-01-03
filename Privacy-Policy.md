@@ -46,21 +46,21 @@ This information is displayed in your local reports and is **never transmitted**
 
 ## AI Model Download
 
-The AI benchmark downloads a CoreML model from GitHub Releases on first use:
+The AI benchmark downloads a CoreML model from Apple's official ML assets on first use:
 
-- **What is downloaded**: MobileNetV2.mlmodelc (~5MB)
-- **From where**: `github.com/carlosacchi/apple-silicon-bench/releases`
-- **Verification**: SHA256 hash check for integrity
-- **Caching**: Downloaded once, cached locally
+- **What is downloaded**: MobileNetV2.mlmodel (~17MB source, compiled locally)
+- **From where**: `ml-assets.apple.com` (Apple's official CoreML model repository)
+- **Compilation**: Model is compiled locally using `coremlcompiler` for your device
+- **Caching**: Downloaded and compiled once, cached locally
 - **Offline mode**: Use `--offline` to skip download entirely
 
-The download is a standard HTTPS request. GitHub may log this request according to their privacy policy, but Apple Silicon Bench itself does not log or transmit any data.
+The download is a standard HTTPS request to Apple's servers. Apple Silicon Bench itself does not log or transmit any data.
 
 ## Third-Party Services
 
-### GitHub (Model Hosting)
+### Apple ML Assets (Model Source)
 
-If you use the AI benchmark without `--offline`, the tool downloads the CoreML model from GitHub Releases. This is subject to [GitHub's Privacy Policy](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement).
+If you use the AI benchmark without `--offline`, the tool downloads the CoreML model from Apple's ML assets server. This is subject to [Apple's Privacy Policy](https://www.apple.com/legal/privacy/).
 
 ### Chart.js (HTML Reports)
 
