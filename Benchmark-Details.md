@@ -193,11 +193,10 @@ All CoreML tests use the same model (MobileNetV2 image classification) with diff
 The benchmark downloads a CoreML model from Apple's official ML assets on first run:
 - **Model**: MobileNetV2 image classification (~17MB source)
 - **Source**: `ml-assets.apple.com` (Apple's official CoreML model repository)
-- **Compilation**: Compiled locally using `coremlcompiler` for your device
+- **Compilation**: Compiled locally using CoreML framework (no Xcode required)
 - **Cache**: `~/Library/Application Support/osx-bench/models/`
 - **Offline mode**: Use `--offline` to skip if model not cached
 - **Custom model**: Use `--model-path` for local `.mlmodelc` models
-- **Requirement**: Xcode Command Line Tools (for model compilation)
 
 ### AI Test Parameters
 
