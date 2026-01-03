@@ -38,6 +38,37 @@ This is mathematically equivalent to:
 score = 1000 × ⁿ√(ratio₁ × ratio₂ × ... × ratioₙ)
 ```
 
+## Baseline Philosophy
+
+Scores are reported **relative to a fixed reference baseline** (M1 = 1000 per category). The baseline is a project constant used to preserve comparability over time; it is **not recalibrated** when hardware changes.
+
+### Why a Fixed Baseline?
+
+- **Historical continuity**: An M3 tested today and an M3 tested next year produce the same score
+- **Cross-machine comparability**: Users can compare results without worrying about baseline drift
+- **Transparent anchor**: Everyone knows exactly what "1000" means
+
+### When Baselines Change
+
+Baselines are updated **only** when the measurement methodology changes:
+
+| Allowed | Not Allowed |
+|---------|-------------|
+| Bug fix (e.g., cache leak) | Maintainer bought new hardware |
+| New test added to category | User requests "better" numbers |
+| Algorithm/scoring change | Cosmetic adjustments |
+
+When baselines change, we bump the methodology version and document it in the changelog.
+
+### Baseline Provenance (v1.4.1)
+
+| Property | Value |
+|----------|-------|
+| Reference Machine | MacBook Air M1 (8GB, 256GB) |
+| macOS Version | Sequoia 15.3.1 |
+| Calibration Method | Median of 5 full-mode runs |
+| Calibration Commit | `d31983e` (v1.4.1) |
+
 ## Baseline Reference Values (v1.4.1)
 
 Baseline values are calibrated from the median of 5 full runs on an M1 MacBook Air (8GB), so the M1 base chip scores ~1000 per category by construction.
