@@ -144,8 +144,18 @@ Integrated GPU compute benchmarks using Metal.
 - Sobel filter on the same image size
 - Metric: MP/s
 
+### GPU Parameters
+
+| Parameter | Quick Mode | Normal Mode |
+|-----------|------------|-------------|
+| Matrix size | 1024×1024 | 2048×2048 |
+| Particle count | 100,000 | 1,000,000 |
+| Image size (blur/edge) | 2048×2048 | 4096×4096 |
+
 ### GPU Notes
-- Metal shaders are compiled at runtime
+- Metal shaders are compiled at runtime from inline source (SPM compatible)
+- Texture data is heap-allocated to avoid stack overflow on large images (v2.1.1+)
+- Uses deterministic patterns for reproducibility
 - If Metal is unavailable, GPU tests return 0 and are scored as "Failed"
 
 ## AI/ML (v2.0.0+)
