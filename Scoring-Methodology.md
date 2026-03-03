@@ -91,9 +91,11 @@ Multi-core uses **dedicated baselines** (not scaled from single-core):
 |------|----------|------|
 | Integer | 9940 | Mops/s |
 | Float | 803 | Mops/s |
-| SIMD | 6.18 | GFLOPS |
+| SIMD | ~56 | GFLOPS (v2.1.6, compute-bound, estimated) |
 | Crypto | 6590 | MB/s |
 | Compression | 2690 | MB/s |
+
+> **Note (v2.1.6)**: SIMD multi-core baseline changed from 6.18 to ~56 GFLOPS. The test now uses 8K-element cache-friendly vectors instead of 1M-element memory-bound vectors, enabling proper multi-core scaling. This value is estimated from the M1 scaling ratio (~6.33x) and needs recalibration from real M1 runs.
 
 ### Memory
 
@@ -196,11 +198,13 @@ For more details on Geekbench AI methodology, see the [Geekbench AI Workloads pa
 ## Ratio Clamping (Disk Only)
 
 Disk benchmarks are highly variable due to:
-- SSD capacity differences (256GB vs 1TB = different NAND channels)
+- **SSD capacity differences** (256GB vs 1TB = different NAND channels, directly affecting throughput)
 - Cache effects (especially sequential reads)
 - Volume state (free space, APFS compression)
 
 To prevent unrealistic scores, disk ratios are **clamped to 0.25x - 4.0x** range.
+
+> **Note**: Larger SSDs (512GB, 1TB+) have more NAND channels working in parallel and will consistently produce higher disk scores than smaller SSDs (256GB). This is a real hardware difference, not a measurement error. When comparing scores across machines, account for SSD capacity.
 
 **Example**: If cache causes sequential read of 13 GB/s (6x baseline of 2.2 GB/s), it's clamped to 4x, producing a ratio of 4.0 instead of 6.0.
 

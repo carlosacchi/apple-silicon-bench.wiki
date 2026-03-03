@@ -38,6 +38,7 @@ Same tests as single-core, executed in parallel across all available CPU cores.
 - Uses Swift TaskGroup for parallel execution
 - Totals throughput across tasks
 - Score is normalized by core count (see Scoring Methodology)
+- **SIMD (v2.1.6+)**: Uses 8K-element vectors (~96KB per core) that fit in L1 cache, ensuring the test is compute-bound and scales properly with core count. Previous versions used 1M-element vectors (12MB) which caused memory bandwidth contention across cores.
 
 ## Memory
 

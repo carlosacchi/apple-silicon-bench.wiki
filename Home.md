@@ -1,6 +1,6 @@
 # Apple Silicon Bench Wiki
 
-Apple Silicon Bench is a native macOS benchmark tool focused on Apple Silicon Macs (M1 and newer). It measures CPU, GPU, memory, and disk performance with transparent scoring and local-only execution.
+Apple Silicon Bench is a native macOS benchmark tool focused on Apple Silicon Macs (M1, M2, M3, M4, M5 including Pro/Max variants). It measures CPU, GPU, memory, disk, and AI performance with transparent scoring and local-only execution.
 
 ## Start Here
 
