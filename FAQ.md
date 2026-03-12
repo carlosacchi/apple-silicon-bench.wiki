@@ -26,9 +26,9 @@ The baseline reflects typical M1 results, but individual systems vary. A score b
 
 ### Why is my Disk score very high (>2000)?
 
-**Cache effects**. The filesystem cache can make sequential reads appear 5-10x faster than actual SSD speed, even with `F_NOCACHE`.
+**It may be legitimate.** Modern Apple SSDs (especially 1TB+ M5 Pro/Max models) can reach 10+ GB/s sequential read. Since v2.2.0, the plausibility threshold is dynamic and accounts for SSD capacity.
 
-Since v1.3.2, disk ratios are clamped to 4.0x maximum to prevent this. If you're still seeing very high scores, use full mode (not `--quick`) for more accurate results.
+For older chips, high disk scores may indicate cache effects. Disk ratios are clamped to 4.0x maximum. Use full mode (not `--quick`) for more accurate results.
 
 ### Why is my Disk score variable?
 
@@ -65,6 +65,10 @@ osx-bench run --only gpu,memory
 osx-bench run --only cpu-single,cpu-multi,memory,disk
 ```
 
+### Does the tool work on MacBook Neo (A18 Pro)?
+
+Yes. Since v2.2.0, Apple Silicon Bench supports A-series chips (A18 Pro) used in the MacBook Neo. All benchmark categories work correctly. Note that A18 Pro has only 2 P-cores and 4 E-cores, so multi-core scores will be significantly lower than M-series chips, but single-core performance is competitive (~88% of M5).
+
 ### Why does the GPU benchmark show "Failed"?
 
 If Metal is unavailable (for example on Intel Macs), the GPU tests return 0 and are marked as failed. GPU tests require an Apple Silicon Mac with Metal support.
@@ -90,7 +94,7 @@ Geometric mean handles mixed units correctly and prevents outliers from dominati
 Disk benchmarks use `fcntl(fd, F_NOCACHE, 1)` and F_FULLFSYNC (for write phases) to reduce filesystem caching and measure actual storage performance. This is best-effort; macOS VM and SSD controller caches can still influence results.
 
 Disk test parameters:
-- **Sequential**: 256/512 MB file, 4 MB blocks, final sync
+- **Sequential**: 256 MB (quick) / 1 GB (normal) file, 4 MB blocks, final sync
 - **Random**: 512 MB / 1 GB file, 4 KB blocks, 500/2,000 ops, final sync
 - **Advanced QD matrix**: 4 KB blocks, 256/512 MB file, fixed ops per QD (100/500); read tests prefill and sync
 
@@ -151,3 +155,4 @@ Check write permissions and ensure the run completed.
 - Variance of ±5% is normal for CPU/Memory/GPU
 - Variance of ±10-20% on disk tests is normal due to cache/filesystem state
 - High variance (>20%) suggests thermal throttling or background activity
+- Use `--repeats 3` (or more) to get median scores and reduce variance

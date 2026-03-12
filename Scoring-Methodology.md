@@ -212,15 +212,20 @@ To prevent unrealistic scores, disk ratios are **clamped to 0.25x - 4.0x** range
 
 The following scores are **illustrative estimates** based on relative performance (validated against Geekbench 6 ratios). Actual results may vary based on chassis (Air vs Pro), cooling, power mode, and other factors:
 
-| Chip | CPU Single | CPU Multi | Notes |
-|------|------------|-----------|-------|
-| M1 | ~1000 | ~1000 | Baseline (8GB MacBook Air) |
-| M2 | ~1100 | ~1160 | +10% single, +16% multi |
-| M3 | ~1290 | ~1380 | +29% single, +38% multi |
-| M4 | ~1600 | ~1740 | +60% single, +74% multi |
-| M1 Pro (10-core) | ~1010 | ~1460 | Same single, +46% multi |
-| M1 Max | ~1010 | ~1460 | Same as Pro |
-| M1 Ultra | ~1010 | ~2180 | 2x M1 Max cores |
+| Chip | CPU Single | CPU Multi | Total | Notes |
+|------|------------|-----------|-------|-------|
+| M1 | ~1000 | ~1000 | ~1000 | Baseline (8GB MacBook Air) |
+| M2 | ~1100 | ~1160 | ~1100 | +10% single, +16% multi |
+| M3 | ~1290 | ~1380 | ~1290 | +29% single, +38% multi |
+| M4 | ~1600 | ~1740 | ~1600 | +60% single, +74% multi |
+| M5 | ~1900 | ~1760 | ~2000 | 10 cores (4P+6E) |
+| M5 Pro (15c) | ~1956 | ~2794 | ~2650 | 15 cores (5P+10E) |
+| M5 Pro (18c) | ~1938 | ~3237 | ~2844 | 18 cores (6P+12E) |
+| M4 Max | ~1889 | ~2342 | ~2873 | 14 cores (10P+4E), 32 GPU cores |
+| A18 Pro (Neo) | ~1670 | ~778 | ~1165 | 6 cores (2P+4E), MacBook Neo |
+| M1 Pro (10-core) | ~1010 | ~1460 | - | Same single, +46% multi |
+| M1 Max | ~1010 | ~1460 | - | Same as Pro |
+| M1 Ultra | ~1010 | ~2180 | - | 2x M1 Max cores |
 
 **Important Notes:**
 - Multi-core scores scale with core count and power limits

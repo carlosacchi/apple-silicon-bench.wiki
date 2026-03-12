@@ -55,6 +55,18 @@ osx-bench run --model-path /path/to/model.mlmodelc
 osx-bench run --offline
 ```
 
+### Repeat Runs (v2.2.0+)
+
+```bash
+# Run 3 complete passes and report median scores
+osx-bench run --repeats 3
+
+# Combine with other options
+osx-bench run --repeats 5 --export results.json
+```
+
+The `--repeats` flag runs N complete benchmark passes and selects the median-scoring run for the final report. This reduces variance from thermal fluctuations, background processes, and scheduler effects. Recommended for publishable results.
+
 ### Selective Runs
 
 ```bash

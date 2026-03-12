@@ -84,12 +84,12 @@ We align with [NovaBench](https://novabench.com/) patterns to enable meaningful 
 - Uses F_FULLFSYNC to force sync to physical media
 
 ### Sequential Write
-- 4 MB chunks into a 256 MB (quick) or 512 MB (normal) file
+- 4 MB chunks into a 256 MB (quick) or 1 GB (normal) file
 - Cache bypass + final sync
 - Metric: MB/s
 
 ### Sequential Read
-- 4 MB chunks from a 256 MB (quick) or 512 MB (normal) file
+- 4 MB chunks from a 256 MB (quick) or 1 GB (normal) file
 - File is synced before reading to ensure cold read
 - Metric: MB/s
 
@@ -107,7 +107,7 @@ We align with [NovaBench](https://novabench.com/) patterns to enable meaningful 
 
 | Parameter | Quick Mode | Normal Mode |
 |-----------|------------|-------------|
-| Sequential file size | 256 MB | 512 MB |
+| Sequential file size | 256 MB | 1 GB |
 | Sequential chunk size | 4 MB | 4 MB |
 | Random file size | 512 MB | 1 GB |
 | Random block size | 4 KB | 4 KB |
@@ -116,7 +116,7 @@ We align with [NovaBench](https://novabench.com/) patterns to enable meaningful 
 ### Disk I/O Volume (per iteration)
 
 Disk tests run repeatedly for the selected duration, so total bytes scale with duration and drive speed. Per iteration of each subtest:
-- **Sequential write/read**: writes/reads the sequential file size (256/512 MB) in 4 MB blocks, then syncs
+- **Sequential write/read**: writes/reads the sequential file size (256 MB quick / 1 GB normal) in 4 MB blocks, then syncs
 - **Random write**: 500/2,000 operations of 4 KB each (about 2 MB / 8 MB total), then final sync
 - **Random read**: 500/2,000 operations of 4 KB each (about 2 MB / 8 MB total); each iteration also creates and syncs a 512 MB / 1 GB file to keep reads cold
 
@@ -255,3 +255,4 @@ If throttling is detected, scores may be lower than peak performance.
 | Normal | default | 10s per category | Standard runs |
 | Custom | -d N | N seconds | Tuned runs |
 | Stress | --stress | ~60s per category | Sustained performance |
+| Repeat | --repeats N | N × full run | Publishable results (median) |
