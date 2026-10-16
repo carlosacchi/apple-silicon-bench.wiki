@@ -220,15 +220,22 @@ The following scores are **illustrative estimates** based on relative performanc
 | M4 | ~1600 | ~1740 | ~1600 | +60% single, +74% multi |
 | M5 | ~1900 | ~1760 | ~2000 | 10 cores (4P+6E) |
 | M5 Pro (15c) | ~1956 | ~2794 | ~2650 | 15 cores (5P+10E) |
-| M5 Pro (18c) | ~1938 | ~3237 | ~2844 | 18 cores (6P+12E) |
+| M5 Pro (18c) | ~1830-1940 | ~3170-3240 | ~2750-2850 | 18 cores (6+12 tiers), 24 GB |
 | M4 Max | ~1889 | ~2342 | ~2873 | 14 cores (10P+4E), 32 GPU cores |
+| M5 Max | ~1888 | ~3308 | ~3178 | 18 cores (6+12 tiers), 36 GB, GPU score ~6100 |
+| M5 Ultra | - | - | - | Supported, no reference run yet |
+| M6 | ~1832 | ~1665 | ~2094 | 6 cores (2+4 tiers), 16 GB |
 | A18 Pro (Neo) | ~1670 | ~778 | ~1165 | 6 cores (2P+4E), MacBook Neo |
 | M1 Pro (10-core) | ~1010 | ~1460 | - | Same single, +46% multi |
 | M1 Max | ~1010 | ~1460 | - | Same as Pro |
 | M1 Ultra | ~1010 | ~2180 | - | 2x M1 Max cores |
 
+M5 Pro, M5 Max and M6 values are from v2.2.0 runs on macOS 27.0.1 (October 2026), full mode, nominal thermal state throughout.
+
 **Important Notes:**
 - Multi-core scores scale with core count and power limits
+- The Memory score measures **single-thread** bandwidth plus latency, not the chip's aggregate bandwidth. Pro/Max/Ultra parts do not score proportionally higher here: an M5 Max (~1620) can score below an M6 (~1986). See [Benchmark Details](Benchmark-Details#memory).
+- SIMD Multi does not scale with core count on Pro/Max chips. See [Benchmark Details](Benchmark-Details#cpu-multi-core).
 - Results vary significantly between chassis types (MacBook Air vs MacBook Pro vs Mac Studio)
 - Thermal throttling can reduce scores in sustained workloads
 - Actual performance depends on specific configuration and workload characteristics

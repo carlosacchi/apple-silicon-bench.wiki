@@ -70,14 +70,33 @@ The `--repeats` flag runs N complete benchmark passes and selects the median-sco
 ### Selective Runs
 
 ```bash
-# CPU only
-osx-bench run --only cpu-single,cpu-multi
+# CPU only (single-core + multi-core)
+osx-bench run --only cpu
 
 # GPU only
 osx-bench run --only gpu
 
 # Memory and disk only
 osx-bench run --only memory,disk
+```
+
+Valid `--only` values (comma-separated):
+
+| Value | Runs | Aliases |
+|-------|------|---------|
+| `cpu` | CPU single-core + multi-core (v2.3.0+) | - |
+| `cpu-single` | CPU single-core | `cpusingle` |
+| `cpu-multi` | CPU multi-core | `cpumulti` |
+| `memory` | Memory | `ram` |
+| `disk` | Disk | `storage` |
+| `gpu` | GPU | `metal` |
+| `ai` | AI/ML | `ml`, `neural`, `coreml` |
+
+Since v2.3.0, unknown values abort with an error instead of being silently ignored:
+
+```
+$ osx-bench run --only garbage
+Error: Invalid benchmark for --only: garbage. Valid values: cpu, cpu-single, cpu-multi, memory, disk, gpu, ai
 ```
 
 ### Export JSON
@@ -101,6 +120,25 @@ osx-bench info --extended
 # Sensitive info (includes machine ID)
 osx-bench info --sensitive
 ```
+
+Example (brief):
+
+```
+────────────────────────────────────────────
+  System Information
+────────────────────────────────────────────
+  Chip ............................ Apple M1
+  Cores .................. 4P + 4E (8 total)
+  RAM ................................. 8 GB
+  Disk .......................... 251 GB SSD
+  Disk Brand ......................... Apple
+  Disk Model ............. APPLE SSD AP0256Q
+  macOS ............................. 27.0.1
+  Thermal ......... 🟢 Normal - No throttling
+────────────────────────────────────────────
+```
+
+The same block is printed at the start of `osx-bench run`.
 
 Notes:
 - `--sensitive` is intended for local use only.

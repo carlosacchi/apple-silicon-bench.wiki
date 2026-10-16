@@ -88,6 +88,9 @@ These improvements may be released as minor versions between major releases:
 | Advanced Repeat/Median | Run multiple advanced iterations and report median | TBD |
 | CPU Scaling Split | Show efficiency up to P-core count and beyond | TBD |
 | Memory Latency Sweep | Pointer-chasing across working-set sizes/strides | TBD |
+| Multi-threaded Memory Bandwidth | Aggregate read/write/copy across all cores so Pro/Max/Ultra bandwidth is visible (requires M1 baseline recalibration) | TBD |
+| NEON SIMD Multi | Replace vDSP in SIMD Multi with explicit NEON code so it scales per core rather than per cluster (requires M1 baseline recalibration) | TBD |
+| Per-tier Core Reporting | Show each core tier separately in reports and advanced CPU scaling. Detection shipped in v2.3.0 | TBD |
 
 ---
 

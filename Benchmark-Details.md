@@ -39,6 +39,9 @@ Same tests as single-core, executed in parallel across all available CPU cores.
 - Totals throughput across tasks
 - Score is normalized by core count (see Scoring Methodology)
 - **SIMD (v2.1.6+)**: Uses 8K-element vectors (~96KB per core) that fit in L1 cache, ensuring the test is compute-bound and scales properly with core count. Previous versions used 1M-element vectors (12MB) which caused memory bandwidth contention across cores.
+- **Worker count (v2.3.0+)**: One task per logical CPU across all core tiers reported by the kernel (`hw.nperflevels`), not just the first two.
+
+> **Known limitation: SIMD Multi on Pro/Max chips.** In October 2026 runs, SIMD Multi reached only ~1.6x the single-core value on 18-core M5 Pro/Max (~39 GFLOPS). The 6-core M6 reached ~4.7x (~80 GFLOPS). The test uses Accelerate (`vDSP`), which on recent chips may run on a matrix/SME unit shared per CPU cluster. In that case throughput scales with the number of clusters, not cores. The other multi-core tests scale normally (Integer ~15x, Crypto ~15x on M5 Max). A pure NEON version is on the [Roadmap](Roadmap). It needs a new M1 baseline, so it will ship as a scoring change.
 
 ## Memory
 
@@ -63,6 +66,8 @@ Unified memory subsystem performance.
 - Pointer-chase random access
 - 32 MB working set, 10M accesses
 - Metric: ns (lower is better)
+
+> **Single-threaded by design.** Read/Write/Copy run on one thread, so they measure what one core can pull from unified memory (~50-85 GB/s on M5/M6 class chips). They do not measure the chip's total bandwidth (hundreds of GB/s on Max/Ultra). The Memory score therefore does not grow with Pro/Max/Ultra memory controllers, and latency carries real weight. A multi-threaded bandwidth test is on the [Roadmap](Roadmap).
 
 **Note**: Advanced profiling adds stride throughput and block-size sweeps for empirical cache boundary detection. Those sweeps report throughput vs stride/size, not latency.
 

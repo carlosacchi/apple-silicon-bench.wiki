@@ -26,7 +26,7 @@ The baseline reflects typical M1 results, but individual systems vary. A score b
 
 ### Why is my Disk score very high (>2000)?
 
-**It may be legitimate.** Modern Apple SSDs (especially 1TB+ M5 Pro/Max models) can reach 10+ GB/s sequential read. Since v2.2.0, the plausibility threshold is dynamic and accounts for SSD capacity.
+**It may be legitimate.** Modern Apple SSDs (especially M5 Pro/Max models) can reach 8-10+ GB/s sequential throughput. The plausibility warning only appears above 10000 MB/s + 4000 MB/s per TB of capacity (v2.3.0+).
 
 For older chips, high disk scores may indicate cache effects. Disk ratios are clamped to 4.0x maximum. Use full mode (not `--quick`) for more accurate results.
 
@@ -64,6 +64,26 @@ osx-bench run --only cpu-single
 osx-bench run --only gpu,memory
 osx-bench run --only cpu-single,cpu-multi,memory,disk
 ```
+
+### I passed an invalid name to `--only` and nothing happened
+
+Before v2.3.0, unknown names were silently ignored ([#1](https://github.com/carlosacchi/apple-silicon-bench/issues/1)). `--only cpu,memory,disk` skipped the CPU, and `--only garbage` ran everything. Since v2.3.0 invalid names abort with an error that lists the valid values. `cpu` now selects both CPU benchmarks. See [Usage](Usage#selective-runs).
+
+### Why does an M5 Max score lower on Memory than an M6?
+
+The memory test is single-threaded and includes latency. It measures what one core gets from unified memory, not the Max chip's total bandwidth. See [Benchmark Details](Benchmark-Details#memory).
+
+### Why is SIMD Multi barely higher than SIMD single-core on M5 Pro/Max?
+
+This is a known limitation of the current vDSP-based test on multi-cluster chips. See [Benchmark Details](Benchmark-Details#cpu-multi-core).
+
+### What do the core letters mean (e.g. `4P + 4E`)?
+
+Since v2.3.0, each letter is the first letter of the core-tier name reported by macOS (`hw.perflevelN.name`). Chips with different tier names or more than two tiers are shown as the kernel reports them. `osx-bench info --extended` prints the full tier names.
+
+### How do I see the privacy prompt again, or remove all local data?
+
+Delete `~/Library/Application Support/osx-bench/privacy-consent`. See [Privacy Policy](Privacy-Policy#resetting-consent-or-removing-all-data).
 
 ### Does the tool work on MacBook Neo (A18 Pro)?
 

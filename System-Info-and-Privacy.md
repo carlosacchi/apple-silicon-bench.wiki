@@ -11,8 +11,9 @@ The `osx-bench info` command shows hardware and OS details used in reports. It r
 ## Brief Fields (Default)
 
 - Chip name
-- P-cores, E-cores, total cores
+- Core layout, e.g. `4P + 4E (8 total)`. Abbreviations come from the kernel's core-tier names.
 - RAM size
+- Disk capacity and type (SSD/HDD), brand, model (v2.3.0+)
 - macOS version
 - Thermal state
 
@@ -20,10 +21,10 @@ The `osx-bench info` command shows hardware and OS details used in reports. It r
 
 Includes all brief fields plus:
 
-- Disk model, capacity, and SSD/HDD type
+- Cores per tier, using the kernel's names (e.g. `Performance Cores`, `Efficiency Cores`)
 - GPU model, GPU core count, Metal support string
 - Model identifier (e.g. MacBookPro18,3)
-- Battery cycle count, health, and charging status (MacBooks only)
+- Battery cycle count, health, and charging state (MacBooks only)
 
 ## Sensitive Fields
 
@@ -33,8 +34,9 @@ The machine ID is stored in `~/.osx-bench/machine_id` and is used only for local
 
 ## Data Sources
 
-- `sysctl` for CPU, RAM, and model identifiers
-- `diskutil` for disk model and capacity
+- `sysctl` for CPU, RAM, and model identifiers. Cores come from `hw.nperflevels` and `hw.perflevelN.name`/`logicalcpu`, so chips with renamed or additional core tiers are reported correctly.
+- `diskutil` for disk model and capacity. The disk is the physical store behind the boot volume, which is where the disk benchmark writes. Capacity is in decimal GB/TB, as in Finder.
+- The disk brand comes from the model name, e.g. `APPLE SSD AP0256Q` gives `Apple`.
 - `system_profiler` for GPU and battery details
 - `ProcessInfo` for thermal state
 

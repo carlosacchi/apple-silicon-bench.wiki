@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Apple Silicon Mac (M1, M2, M3, M4, M5)
+- Apple Silicon Mac: M1, M2, M3, M4, M5 (including Pro, Max and Ultra variants), M6, or A18 Pro (MacBook Neo)
 - macOS with Metal support (GPU tests require Metal)
 
 ## Download a Release
