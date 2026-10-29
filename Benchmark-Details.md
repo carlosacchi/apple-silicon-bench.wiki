@@ -20,6 +20,7 @@ Single-threaded CPU performance across mixed workloads.
 - What: vectorized operations using vDSP
 - How: vector multiply-add, vector add, dot product
 - Metric: GFLOPS
+- The multi-core variant runs the same operations with explicit NEON code instead of vDSP (v2.4.0+, see below)
 
 ### Cryptography
 - What: AES-256-GCM encryption + SHA-256 hashing
@@ -38,10 +39,16 @@ Same tests as single-core, executed in parallel across all available CPU cores.
 - Uses Swift TaskGroup for parallel execution
 - Totals throughput across tasks
 - Score is normalized by core count (see Scoring Methodology)
-- **SIMD (v2.1.6+)**: Uses 8K-element vectors (~96KB per core) that fit in L1 cache, ensuring the test is compute-bound and scales properly with core count. Previous versions used 1M-element vectors (12MB) which caused memory bandwidth contention across cores.
+- **SIMD (v2.1.6+)**: Uses 8K-element vectors (~96KB per core) that fit in L1 cache, ensuring the test is compute-bound. Previous versions used 1M-element vectors (12MB) which caused memory bandwidth contention across cores.
+- **SIMD (v2.4.0+)**: Each worker runs explicit SIMD vectors (`SIMD8<Float>`, compiled to NEON) instead of Accelerate/vDSP. NEON units are private to each core, so throughput scales with core count. Same operations and FLOP accounting as before.
 - **Worker count (v2.3.0+)**: One task per logical CPU across all core tiers reported by the kernel (`hw.nperflevels`), not just the first two.
 
-> **Known limitation: SIMD Multi on Pro/Max chips.** In October 2026 runs, SIMD Multi reached only ~1.6x the single-core value on 18-core M5 Pro/Max (~39 GFLOPS). The 6-core M6 reached ~4.7x (~80 GFLOPS). The test uses Accelerate (`vDSP`), which on recent chips may run on a matrix/SME unit shared per CPU cluster. In that case throughput scales with the number of clusters, not cores. The other multi-core tests scale normally (Integer ~15x, Crypto ~15x on M5 Max). A pure NEON version is on the [Roadmap](Roadmap). It needs a new M1 baseline, so it will ship as a scoring change.
+> **Resolved in v2.4.0: SIMD Multi did not scale with core count.** Up to v2.3.0 the test used Accelerate (`vDSP`), which on Apple Silicon can run on a matrix unit shared by each CPU cluster. Throughput scaled with clusters rather than cores and dropped when more threads competed for the unit:
+> - 18-core M5 Pro/Max reached only ~1.6x the single-core value (~39 GFLOPS), while Integer and Crypto scaled ~15x.
+> - M6 (2S + 4P + 6E): ~80 GFLOPS with 6 threads (v2.2.0, two tiers detected) but ~59 GFLOPS with all 12 threads (v2.3.0).
+> - M1: `vDSP` saturated at ~42 GFLOPS with 8 threads; the NEON version reaches ~100 GFLOPS.
+>
+> The NEON rewrite needed a new M1 baseline, so CPU Multi-Core scores from v2.4.0 are not comparable with earlier versions.
 
 ## Memory
 

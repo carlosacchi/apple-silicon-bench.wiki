@@ -91,11 +91,11 @@ Multi-core uses **dedicated baselines** (not scaled from single-core):
 |------|----------|------|
 | Integer | 9940 | Mops/s |
 | Float | 803 | Mops/s |
-| SIMD | ~56 | GFLOPS (v2.1.6, compute-bound, estimated) |
+| SIMD | 100.1 | GFLOPS (v2.4.0, NEON, median of 5 M1 runs) |
 | Crypto | 6590 | MB/s |
 | Compression | 2690 | MB/s |
 
-> **Note (v2.1.6)**: SIMD multi-core baseline changed from 6.18 to ~56 GFLOPS. The test now uses 8K-element cache-friendly vectors instead of 1M-element memory-bound vectors, enabling proper multi-core scaling. This value is estimated from the M1 scaling ratio (~6.33x) and needs recalibration from real M1 runs.
+> **Note (v2.4.0)**: SIMD multi-core baseline recalibrated to 100.1 GFLOPS after replacing vDSP with per-core NEON code. Measured on an M1 MacBook Air (8 GB), median of 5 full-mode runs with a 2-minute cooldown between them (range 98.1-101.6). In the same runs the other multi-core tests were within 0.95-1.04x of their baselines, so conditions matched the original calibration. The previous value (~56, v2.1.6) was estimated from a scaling ratio; the old vDSP test actually reached ~42 GFLOPS on M1.
 
 ### Memory
 
@@ -224,18 +224,20 @@ The following scores are **illustrative estimates** based on relative performanc
 | M4 Max | ~1889 | ~2342 | ~2873 | 14 cores (10P+4E), 32 GPU cores |
 | M5 Max | ~1888 | ~3308 | ~3178 | 18 cores (6+12 tiers), 36 GB, GPU score ~6100 |
 | M5 Ultra | - | - | - | Supported, no reference run yet |
-| M6 | ~1832 | ~1665 | ~2094 | 6 cores (2+4 tiers), 16 GB |
+| M6 | ~1845 | ~2362 | ~2230 | 12 cores (2S+4P+6E), 16 GB |
 | A18 Pro (Neo) | ~1670 | ~778 | ~1165 | 6 cores (2P+4E), MacBook Neo |
 | M1 Pro (10-core) | ~1010 | ~1460 | - | Same single, +46% multi |
 | M1 Max | ~1010 | ~1460 | - | Same as Pro |
 | M1 Ultra | ~1010 | ~2180 | - | 2x M1 Max cores |
 
-M5 Pro, M5 Max and M6 values are from v2.2.0 runs on macOS 27.0.1 (October 2026), full mode, nominal thermal state throughout.
+M5 Pro and M5 Max values are from v2.2.0 runs, M6 from a v2.3.0 run (all macOS 27.0.1, October 2026, full mode, nominal thermal state throughout). v2.2.0 detected only two of the M6's three core tiers (2P + 4E), so its multi-core tests used 6 of 12 cores (CPU Multi ~1665, Total ~2094).
+
+> **v2.4.0 scoring change:** SIMD Multi now uses NEON and a recalibrated baseline, so CPU Multi-Core and Total change for every chip. The table above predates v2.4.0. Chips with many cores (Pro/Max/Ultra, M6) score higher; M1 stays at ~1000.
 
 **Important Notes:**
 - Multi-core scores scale with core count and power limits
-- The Memory score measures **single-thread** bandwidth plus latency, not the chip's aggregate bandwidth. Pro/Max/Ultra parts do not score proportionally higher here: an M5 Max (~1620) can score below an M6 (~1986). See [Benchmark Details](Benchmark-Details#memory).
-- SIMD Multi does not scale with core count on Pro/Max chips. See [Benchmark Details](Benchmark-Details#cpu-multi-core).
+- The Memory score measures **single-thread** bandwidth plus latency, not the chip's aggregate bandwidth. Pro/Max/Ultra parts do not score proportionally higher here: an M5 Max (~1620) can score below an M6 (~1825-1986). See [Benchmark Details](Benchmark-Details#memory).
+- Before v2.4.0, SIMD Multi did not scale with core count on Pro/Max chips. See [Benchmark Details](Benchmark-Details#cpu-multi-core).
 - Results vary significantly between chassis types (MacBook Air vs MacBook Pro vs Mac Studio)
 - Thermal throttling can reduce scores in sustained workloads
 - Actual performance depends on specific configuration and workload characteristics

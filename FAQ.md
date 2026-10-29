@@ -75,7 +75,7 @@ The memory test is single-threaded and includes latency. It measures what one co
 
 ### Why is SIMD Multi barely higher than SIMD single-core on M5 Pro/Max?
 
-This is a known limitation of the current vDSP-based test on multi-cluster chips. See [Benchmark Details](Benchmark-Details#cpu-multi-core).
+This happened up to v2.3.0, when the test used `vDSP`, which runs on a matrix unit shared per CPU cluster. Since v2.4.0 SIMD Multi uses per-core NEON code and scales with core count. CPU Multi-Core scores from v2.4.0 are not comparable with earlier versions. See [Benchmark Details](Benchmark-Details#cpu-multi-core).
 
 ### What do the core letters mean (e.g. `4P + 4E`)?
 

@@ -28,6 +28,10 @@ Starting from v2.0.0, we follow a **feature-based major versioning** scheme:
 - Model download system with SHA256 verification
 - `--model-path` and `--offline` options
 
+### v2.4.0 - NEON SIMD Multi ✅
+- SIMD Multi uses per-core NEON code instead of vDSP, so it scales with core count
+- `simd_multi` baseline recalibrated on M1 (100.1 GFLOPS)
+
 ---
 
 ## Planned Releases
@@ -89,7 +93,6 @@ These improvements may be released as minor versions between major releases:
 | CPU Scaling Split | Show efficiency up to P-core count and beyond | TBD |
 | Memory Latency Sweep | Pointer-chasing across working-set sizes/strides | TBD |
 | Multi-threaded Memory Bandwidth | Aggregate read/write/copy across all cores so Pro/Max/Ultra bandwidth is visible (requires M1 baseline recalibration) | TBD |
-| NEON SIMD Multi | Replace vDSP in SIMD Multi with explicit NEON code so it scales per core rather than per cluster (requires M1 baseline recalibration) | TBD |
 | Per-tier Core Reporting | Show each core tier separately in reports and advanced CPU scaling. Detection shipped in v2.3.0 | TBD |
 
 ---
