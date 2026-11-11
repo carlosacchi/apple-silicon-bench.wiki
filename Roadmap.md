@@ -32,6 +32,14 @@ Starting from v2.0.0, we follow a **feature-based major versioning** scheme:
 - SIMD Multi uses per-core NEON code instead of vDSP, so it scales with core count
 - `simd_multi` baseline recalibrated on M1 (100.1 GFLOPS)
 
+### v2.5.0 - AI Benchmark Accuracy ✅
+- Neural Engine test uses `.cpuAndNeuralEngine` and reports planned devices per operation
+- GPU/ANE outputs checked against the CPU output; failed predictions no longer counted
+- "BNNS" renamed "Accelerate Matmul" (2048×2048 in both modes)
+- AI baselines calibrated on M1 (they were placeholders)
+- p50/p95 latency, model load time and skip reasons in reports and JSON
+- Experimental, not scored: Metal 4 tensor matmul (FP16) and GPU memory bandwidth
+
 ---
 
 ## Planned Releases

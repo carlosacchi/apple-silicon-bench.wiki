@@ -167,19 +167,36 @@ The AI/ML benchmark produces a **separate score** that is NOT included in the To
 The AI score uses the same geometric mean methodology as other categories:
 
 ```
-AI Score = 1000 × ⁿ√(ratio_cpu × ratio_gpu × ratio_ane × ratio_bnns)
+AI Score = 1000 × ⁿ√(ratio_cpu × ratio_gpu × ratio_ane × ratio_matmul)
 ```
 
-### AI Baseline Reference Values (v2.0.0)
+### AI Baseline Reference Values (v2.5.0)
 
-**Note**: These are placeholder values that will be calibrated from real M1 runs once the CoreML model is deployed.
+Median of 5 full-mode runs on M1 (MacBook Air, 8 GB, 7-core GPU), macOS 27.2, with a cooldown between runs. An M1 now scores ~1000 (963 on a check run). Until v2.4.0 the values were placeholders, and the same M1 scored ~2900.
 
-| Test | Baseline | Unit |
-|------|----------|------|
-| CPU Inference | 45 | IPS |
-| GPU Inference | 180 | IPS |
-| Neural Engine | 350 | IPS |
-| BNNS | 25 | GFLOPS |
+| Test | Baseline | Unit | Notes |
+|------|----------|------|-------|
+| CPU Inference | 104.74 | IPS | `.cpuOnly`; the noisiest AI test (71-108 IPS across runs) |
+| GPU Inference | 174.70 | IPS | `.cpuAndGPU` |
+| Neural Engine | 1118.65 | IPS | `.cpuAndNeuralEngine` (was `.all`) |
+| Accelerate Matmul | 824.22 | GFLOPS | `vDSP_mmul`, 2048×2048 (was "BNNS", 25 GFLOPS placeholder) |
+
+**AI scores from v2.5.0 are not comparable with earlier versions.** The Total Score is not affected.
+
+### Informational Tests (not scored)
+
+Tests marked "info, not scored" appear in the terminal, HTML report and JSON (`"informational": true`) but are excluded from every score. A skipped informational test does not make the category INCOMPLETE. M1 reference values, for comparison only:
+
+| Test | Category | M1 value | Unit |
+|------|----------|----------|------|
+| Tensor Matmul (FP16, Metal 4) | AI/ML | 1574 | GFLOPS |
+| Memory Bandwidth | GPU | 57.0 | GB/s |
+
+They will be scored once results from M5/M6 (GPU Neural Accelerators) confirm they behave as expected.
+
+### Skipped Tests
+
+Since v2.5.0 a test that cannot run reports a `skipReason` (e.g. model failed to load, prediction error, macOS too old) instead of a silent 0. A skipped scored test still makes the category INCOMPLETE.
 
 ### Comparison with Geekbench AI
 
@@ -191,7 +208,7 @@ Our AI benchmark methodology aligns with Geekbench AI in several ways:
 | Backend separation | CPU/GPU/ANE | CPU/GPU/NPU |
 | Scoring method | Geometric mean | Geometric mean |
 | Model type | MobileNetV2 | Various (MobileNet, ResNet, etc.) |
-| Precision tiers | FP32 (via CoreML) | FP32/FP16/INT8 |
+| Precision tiers | FP32/FP16 (Core ML decides per device), FP16 tensor matmul (not scored) | FP32/FP16/INT8 |
 
 For more details on Geekbench AI methodology, see the [Geekbench AI Workloads paper](https://www.geekbench.com/doc/geekbench-ai-workloads.pdf).
 

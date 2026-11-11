@@ -168,6 +168,12 @@ Integrated GPU compute benchmarks using Metal.
 - Sobel filter on the same image size
 - Metric: MP/s
 
+### Memory Bandwidth (experimental, not scored, v2.5.0+)
+- GPU copy kernel (one `float4` read and one write per thread) over private GPU buffers
+- Size: 128 MB (quick) or 256 MB (normal) per buffer, larger than the system level cache of current chips
+- Metric: GB/s (bytes read + written per second of GPU time)
+- Why: LLM token generation is limited by memory bandwidth, and the CPU memory test does not show what the GPU can reach
+
 ### GPU Parameters
 
 | Parameter | Quick Mode | Normal Mode |
@@ -180,7 +186,7 @@ Integrated GPU compute benchmarks using Metal.
 - Metal shaders are compiled at runtime from inline source (SPM compatible)
 - Texture data is heap-allocated to avoid stack overflow on large images (v2.1.1+)
 - Uses deterministic patterns for reproducibility
-- If Metal is unavailable, GPU tests return 0 and are scored as "Failed"
+- If Metal is unavailable, GPU tests return 0 and are scored as "Failed"; since v2.5.0 the report also shows the reason
 
 ## AI/ML (v2.0.0+)
 
@@ -193,34 +199,53 @@ The AI/ML score is **not included** in the Total Score. This mirrors Geekbench A
 - Neural Engine performance varies significantly between chip generations
 - Users may care about AI performance independently from general compute
 
-### CoreML Inference Tests
+### Core ML Inference Tests
 
-All CoreML tests use the same model (MobileNetV2 image classification) with different compute units:
+All Core ML tests use the same model (MobileNetV2 image classification) with different compute units:
 
 #### CPU Inference
-- **What**: CoreML inference using CPU-only
+- **What**: Core ML inference using CPU-only
 - **Compute Units**: `.cpuOnly`
 - **Metric**: IPS (inferences per second)
 - **Measures**: CPU's ability to run ML models without GPU/ANE
+- Its first output is the **reference** for the GPU and Neural Engine checks
 
 #### GPU Inference
-- **What**: CoreML inference using GPU
+- **What**: Core ML inference using GPU
 - **Compute Units**: `.cpuAndGPU`
 - **Metric**: IPS (inferences per second)
 - **Measures**: GPU's ability to accelerate ML inference
 
 #### Neural Engine Inference
-- **What**: CoreML inference with Neural Engine
-- **Compute Units**: `.all` (CoreML schedules to ANE when beneficial)
+- **What**: Core ML inference on the Neural Engine
+- **Compute Units**: `.cpuAndNeuralEngine` (v2.5.0+). Until v2.4.0 the test used `.all`, which let Core ML run layers on the GPU as well
 - **Metric**: IPS (inferences per second)
 - **Measures**: ANE throughput for supported operations
+- **Planned devices**: On macOS 14.4+ the report lists how many model operations Core ML plans to run on each device (`MLComputePlan`). On M1 with MobileNetV2 all 100 operations are planned on the Neural Engine. This is the planned placement, not a runtime trace
 
-### BNNS (Accelerate Framework)
+#### Measurement and Checks (v2.5.0+)
+- Only successful predictions are counted. An error during warmup or measurement marks the test as skipped with the error message (before v2.5.0 failed predictions were counted as completed)
+- **Output check**: GPU and Neural Engine outputs are compared with the CPU output (cosine similarity ≥ 0.99, top-1 class reported). FP16 on GPU/ANE gives small differences; a failed check is shown as a warning and does not change the score
+- **Latency**: p50, p95, standard deviation and sample count per test
+- **Load time**: time to load the model for each compute unit. The first Neural Engine load after a macOS update includes device compilation and is slower
 
-- **What**: Matrix multiplication using vDSP
-- **Size**: 512×512 (quick) or 1024×1024 (normal)
+### Accelerate Matmul
+
+- **What**: FP32 matrix multiplication with `vDSP_mmul` (Accelerate)
+- **Size**: 2048×2048 in both quick and normal mode (v2.5.0+; before: 512 / 1024)
+- **Metric**: GFLOPS, total work divided by total time
+- **Measures**: The CPU matrix unit used by Accelerate (AMX on M1-M3, SME on M4 and later), not plain NEON code
+- Named "BNNS" until v2.4.0, although it never used BNNS
+
+### Tensor Matmul (experimental, not scored)
+
+- **What**: FP16 matrix multiplication (FP32 output) through Metal 4 tensor ops (`MetalPerformancePrimitives` `matmul2d`)
+- **Size**: 2048×2048, 10 dispatches per command buffer, timed with GPU timestamps
 - **Metric**: GFLOPS
-- **Measures**: CPU vector math performance for ML workloads
+- **Why**: Tensor ops are the Metal API that uses the GPU Neural Accelerators on M5 and later. On earlier chips the same kernel runs on the shader cores, so M1 works as a baseline
+- **Check**: sampled elements compared with a CPU dot product
+- **Requires**: macOS 26 or later; skipped with a reason on older systems
+- Not part of the AI score until results from M5/M6 confirm it behaves as expected
 
 ### AI Model Management
 
@@ -239,12 +264,13 @@ The benchmark downloads a CoreML model from Apple's official ML assets on first 
 | Warmup iterations | 5 | 20 |
 | Min iterations | 5 | 10 |
 | Max iterations | 1,000 | 10,000 |
-| BNNS matrix size | 512×512 | 1024×1024 |
+| Accelerate matmul size | 2048×2048 | 2048×2048 |
+| Tensor matmul duration | 0.5 s | 1.5 s |
 
 ### AI Notes
 
 - Neural Engine availability depends on macOS version and chip
-- CoreML decides layer scheduling - not all operations run on ANE even with `.all`
+- Core ML decides layer scheduling: with `.cpuAndNeuralEngine` unsupported operations fall back to the CPU, never the GPU
 - Input is synthetic (deterministic pattern for reproducibility)
 - Results comparable to Geekbench AI methodology (see Geekbench AI Workloads paper)
 
