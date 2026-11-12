@@ -172,7 +172,7 @@ AI Score = 1000 × ⁿ√(ratio_cpu × ratio_gpu × ratio_ane × ratio_matmul)
 
 ### AI Baseline Reference Values (v2.5.0)
 
-Median of 5 full-mode runs on M1 (MacBook Air, 8 GB, 7-core GPU), macOS 27.2, with a cooldown between runs. An M1 now scores ~1000 (963 on a check run). Until v2.4.0 the values were placeholders, and the same M1 scored ~2900.
+Median of 5 full-mode runs on M1 (MacBook Air, 8 GB, 7-core GPU), macOS 27.2, with a 45-second cooldown between runs (ranges in [Design Decisions](Design-Decisions#calibration)). An M1 now scores ~1000 (963 on a check run). Until v2.4.0 the values were placeholders, and the same M1 scored ~2900.
 
 | Test | Baseline | Unit | Notes |
 |------|----------|------|-------|
@@ -192,7 +192,7 @@ Tests marked "info, not scored" appear in the terminal, HTML report and JSON (`"
 | Tensor Matmul (FP16, Metal 4) | AI/ML | 1574 | GFLOPS |
 | Memory Bandwidth | GPU | 57.0 | GB/s |
 
-They will be scored once results from M5/M6 (GPU Neural Accelerators) confirm they behave as expected.
+They will be scored once results from M5/M6 (GPU Neural Accelerators) confirm they behave as expected. When that happens the AI and GPU scores will change again, and the release notes will say so. See [Design Decisions](Design-Decisions#why-they-are-not-scored-yet).
 
 ### Skipped Tests
 

@@ -55,6 +55,23 @@ osx-bench run --model-path /path/to/model.mlmodelc
 osx-bench run --offline
 ```
 
+Since v2.5.0 each AI test prints extra lines (also in the HTML report and JSON):
+
+```
+• Neural Engine: 1.15 K IPS ↑
+    p50 0.84 ms, p95 1.01 ms · load 247 ms
+    planned devices: Neural Engine 100/100
+    check: cosine 0.9999 vs CPU, same top-1
+• Tensor Matmul: 1.55 K GFLOPS ↑ (info, not scored)
+```
+
+- **planned devices**: operations Core ML plans to run on each device (macOS 14.4+)
+- **check**: output compared with the CPU output; a ⚠ marks a failed check (the score is not changed)
+- **(info, not scored)**: experimental test, excluded from every score
+- **skipped - reason**: the test could not run, for example `Requires macOS 26 or later (Metal 4)`
+
+See [Design Decisions](Design-Decisions) for why these were added.
+
 ### Repeat Runs (v2.2.0+)
 
 ```bash
@@ -106,6 +123,23 @@ osx-bench run --export results.json
 ```
 
 The exported JSON omits the machine ID for privacy.
+
+Each test in `results.benchmarks[].tests[]` has `name`, `value`, `unit` and `higherIsBetter`. Since v2.5.0 tests can also include:
+
+| Field | Meaning |
+|-------|---------|
+| `informational` | `true` for experimental tests that are not scored |
+| `skipReason` | Why the test did not run (its `value` is 0) |
+| `details.samples` | Number of measured iterations |
+| `details.latencyMeanMs`, `latencyP50Ms`, `latencyP95Ms`, `latencyStdDevMs` | Per-iteration latency statistics |
+| `details.loadTimeMs` | Core ML model load time for that compute unit |
+| `details.computePlan` | Planned device per operation, e.g. `{"Neural Engine": 100}` |
+| `details.validationPassed`, `details.validation` | Output check result and description |
+| `details.note` | Test parameters (precision, size, API) |
+
+Fields that do not apply are omitted. JSON files from earlier versions can still be read.
+
+**Results from M5/M6 Macs are welcome** for the experimental tests: run `osx-bench run --only gpu,ai --export results.json` and attach the file to a [GitHub issue](https://github.com/carlosacchi/apple-silicon-bench/issues). The export contains no serial number or machine ID.
 If advanced profiling is enabled, an `advanced_profiles.json` file is also written next to the export path.
 
 ## System Info

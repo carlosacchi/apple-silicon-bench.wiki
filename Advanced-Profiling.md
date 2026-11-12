@@ -148,7 +148,7 @@ Advanced profiling takes additional time:
 - Quick mode: ~30 seconds additional
 - Full mode: ~2-3 minutes additional
 
-Results are included in the HTML report with detailed tables and automatic boundary detection. JSON export currently includes standard benchmark results only.
+Results are included in the HTML report with detailed tables and automatic boundary detection. With `--export`, advanced results are written to `advanced_profiles.json` next to the main JSON file.
 
 ## Example Output
 

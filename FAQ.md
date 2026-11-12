@@ -6,6 +6,12 @@
 
 You're using an old version with incorrect baselines. Update to **v1.3.2 or later** which has correctly calibrated baselines from real M1 measurements.
 
+The **AI score** had the same problem until v2.4.0: its baselines were placeholders and an M1 scored ~2900. Since v2.5.0 they are calibrated on M1, which now scores ~1000.
+
+### Why did my AI score drop with v2.5.0?
+
+The AI baselines were placeholders before v2.5.0 and are now real M1 measurements, so every chip's AI score went down by roughly 3x. The Neural Engine test also stopped letting Core ML use the GPU. AI scores from v2.5.0 cannot be compared with earlier ones. The Total Score did not change. See [Scoring Methodology](Scoring-Methodology#ai-baseline-reference-values-v250).
+
 ### Why is my score different on each run?
 
 Normal variance of 2-5% is expected due to:
@@ -92,6 +98,26 @@ Yes. Since v2.2.0, Apple Silicon Bench supports A-series chips (A18 Pro) used in
 ### Why does the GPU benchmark show "Failed"?
 
 If Metal is unavailable (for example on Intel Macs), the GPU tests return 0 and are marked as failed. GPU tests require an Apple Silicon Mac with Metal support.
+
+### What does "info, not scored" mean?
+
+The test is experimental: it is shown in the terminal, report and JSON, but no score uses it. Tensor Matmul and GPU Memory Bandwidth are in this state until results from M5/M6 confirm they behave as expected. See [Design Decisions](Design-Decisions#experimental-tests-not-scored).
+
+### Why is Tensor Matmul skipped?
+
+The skip reason says which requirement is missing:
+- `Requires macOS 26 or later (Metal 4)`: update macOS
+- `This binary was built without the macOS 26 SDK (Metal 4) or not for arm64`: use the release binary or build with Xcode 26 on Apple Silicon
+
+It does not affect any score.
+
+### Does the Neural Engine test really run on the Neural Engine?
+
+Since v2.5.0 the test uses `.cpuAndNeuralEngine`, so Core ML can only fall back to the CPU, never the GPU. On macOS 14.4+ the output lists how many operations Core ML plans to run on each device (on M1: all 100 on the Neural Engine). Apple's public API reports the planned placement, not a runtime trace.
+
+### What does a ⚠ next to "check" mean?
+
+GPU or Neural Engine output differed from the CPU output more than expected (cosine similarity below 0.99). The throughput number is still reported and scored, but treat it with care and please open an issue with the JSON export.
 
 ### How do I test thermal throttling?
 

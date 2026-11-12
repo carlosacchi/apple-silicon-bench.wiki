@@ -44,6 +44,16 @@ Starting from v2.0.0, we follow a **feature-based major versioning** scheme:
 
 ## Planned Releases
 
+### v2.6.0 - Precision and Robustness
+**Status**: Planned
+
+- Matrix multiply at several precisions with Metal 4 tensor ops: BF16, INT8, and FP8/FP4 on macOS 27 (each checked on M1 first)
+- Min/max in latency statistics; first-call (kernel compile) time for GPU tests
+- A benchmark that throws no longer stops the run: it is recorded as failed with a reason and the next benchmark runs
+- Score Tensor Matmul and GPU Memory Bandwidth once M5/M6 results confirm them (AI and GPU scores will change; called out in the CHANGELOG)
+
+---
+
 ### v3.0.0 - Power & Efficiency
 **Status**: Planned
 
@@ -92,11 +102,10 @@ These improvements may be released as minor versions between major releases:
 
 | Feature | Description | Target |
 |---------|-------------|--------|
-| GPU Memory Transfer | Unified Memory bandwidth (CPU-GPU transfer) | v1.5.0 |
+| GPU Memory Transfer | CPU-GPU transfer over unified memory. GPU-side DRAM bandwidth shipped in v2.5.0 (experimental) | TBD |
 | Stereo Matching | Depth estimation GPU benchmark | v1.6.0 |
 | Rosetta 2 Detection | Warn if running under emulation | v1.5.0 |
 | Custom Profiles | Save/load benchmark configurations | v2.1.0 |
-| Advanced JSON Export | Include advanced profiling results in JSON output | TBD |
 | Advanced Repeat/Median | Run multiple advanced iterations and report median | TBD |
 | CPU Scaling Split | Show efficiency up to P-core count and beyond | TBD |
 | Memory Latency Sweep | Pointer-chasing across working-set sizes/strides | TBD |

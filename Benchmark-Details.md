@@ -171,7 +171,8 @@ Integrated GPU compute benchmarks using Metal.
 ### Memory Bandwidth (experimental, not scored, v2.5.0+)
 - GPU copy kernel (one `float4` read and one write per thread) over private GPU buffers
 - Size: 128 MB (quick) or 256 MB (normal) per buffer, larger than the system level cache of current chips
-- Metric: GB/s (bytes read + written per second of GPU time)
+- Metric: GB/s (bytes read + written per second of GPU time, 8 dispatches per command buffer)
+- M1 reference: 57.0 GB/s (theoretical peak ~68 GB/s)
 - Why: LLM token generation is limited by memory bandwidth, and the CPU memory test does not show what the GPU can reach
 
 ### GPU Parameters
@@ -190,7 +191,7 @@ Integrated GPU compute benchmarks using Metal.
 
 ## AI/ML (v2.0.0+)
 
-Neural Engine and machine learning inference benchmarks using CoreML and Accelerate.
+Neural Engine and machine learning inference benchmarks using CoreML and Accelerate. The reasons behind the v2.5.0 changes are in [Design Decisions](Design-Decisions#aiml-benchmark-v250).
 
 ### Why a Separate AI Score?
 
@@ -244,7 +245,8 @@ All Core ML tests use the same model (MobileNetV2 image classification) with dif
 - **Metric**: GFLOPS
 - **Why**: Tensor ops are the Metal API that uses the GPU Neural Accelerators on M5 and later. On earlier chips the same kernel runs on the shader cores, so M1 works as a baseline
 - **Check**: sampled elements compared with a CPU dot product
-- **Requires**: macOS 26 or later; skipped with a reason on older systems
+- **Requires**: macOS 26 or later at run time, and a binary built with the macOS 26 SDK (Xcode 26) for arm64. Release binaries meet this. Otherwise the test is skipped with a reason
+- **Timing**: GPU timestamps (`gpuStartTime`/`gpuEndTime`), so CPU launch overhead is excluded
 - Not part of the AI score until results from M5/M6 confirm it behaves as expected
 
 ### AI Model Management

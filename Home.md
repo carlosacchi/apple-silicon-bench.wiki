@@ -8,6 +8,7 @@ Apple Silicon Bench is a native macOS benchmark tool focused on Apple Silicon Ma
 - [Usage](Usage) - CLI commands and flags
 - [Benchmark Details](Benchmark-Details) - What each test measures
 - [Scoring Methodology](Scoring-Methodology) - How scores are calculated
+- [Design Decisions](Design-Decisions) - Why the tests work the way they do
 - [System Info and Privacy](System-Info-and-Privacy) - Data collected and sensitivity
 - [FAQ](FAQ) - Common questions and troubleshooting
 - [Roadmap](Roadmap) - Planned features and versioning
@@ -37,6 +38,8 @@ osx-bench info --extended
 - GPU Metal compute tests
 - Memory bandwidth and latency (pointer-chase) tests
 - Disk sequential and random I/O tests
+- AI/ML tests: Core ML inference on CPU, GPU and Neural Engine (with output check and planned devices), Accelerate matrix multiply, and a separate AI score
+- Experimental, unscored tests: Metal 4 tensor matmul and GPU memory bandwidth
 - Thermal state tracking
 - Local HTML report saved to `~/Desktop/OSX-Bench-Reports/`
 
