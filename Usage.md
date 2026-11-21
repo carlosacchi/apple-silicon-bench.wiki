@@ -59,11 +59,15 @@ Since v2.5.0 each AI test prints extra lines (also in the HTML report and JSON):
 
 ```
 • Neural Engine: 1.15 K IPS ↑
-    p50 0.84 ms, p95 1.01 ms · load 247 ms
+    p50 0.84 ms, p95 1.04 ms · load 149 ms, reload 23 ms
     planned devices: Neural Engine 100/100
     check: cosine 0.9999 vs CPU, same top-1
-• Tensor Matmul: 1.55 K GFLOPS ↑ (info, not scored)
+• Neural Engine Throughput: 1.18 K IPS ↑ (info, not scored)
+• Tensor Matmul: 1.60 K GFLOPS ↑ (info, not scored)
+• Tensor Matmul 4096: 1.98 K GFLOPS ↑ (info, not scored)
 ```
+
+- **load / reload** (v2.6.0+): first load in this run, which can include Neural Engine compilation, and a second load from the OS cache
 
 - **planned devices**: operations Core ML plans to run on each device (macOS 14.4+)
 - **check**: output compared with the CPU output; a ⚠ marks a failed check (the score is not changed)
@@ -122,7 +126,14 @@ Error: Invalid benchmark for --only: garbage. Valid values: cpu, cpu-single, cpu
 osx-bench run --export results.json
 ```
 
-The exported JSON omits the machine ID for privacy.
+The exported JSON omits the machine ID for privacy. It has four top-level blocks:
+
+| Block | Content |
+|-------|---------|
+| `metadata` (v2.6.0+) | `version` (scores are only comparable within the same scoring version), `quickMode`, `passes` (with `--repeats`, the exported results are the median pass by Total Score) |
+| `systemInfo` | Chip, core tiers, RAM, disk and (v2.6.0+) `gpuModel` / `gpuCores`. See [System Info and Privacy](System-Info-and-Privacy#system-info-in-json-exports) |
+| `results` | Every test of every category that ran, plus thermal snapshots |
+| `scores` | Category scores, Total and AI |
 
 Each test in `results.benchmarks[].tests[]` has `name`, `value`, `unit` and `higherIsBetter`. Since v2.5.0 tests can also include:
 
@@ -132,10 +143,11 @@ Each test in `results.benchmarks[].tests[]` has `name`, `value`, `unit` and `hig
 | `skipReason` | Why the test did not run (its `value` is 0) |
 | `details.samples` | Number of measured iterations |
 | `details.latencyMeanMs`, `latencyP50Ms`, `latencyP95Ms`, `latencyStdDevMs` | Per-iteration latency statistics |
-| `details.loadTimeMs` | Core ML model load time for that compute unit |
+| `details.loadTimeMs` | Core ML model load time for that compute unit (first load in this run) |
+| `details.reloadTimeMs` | Second load of the same model, from the OS cache (v2.6.0+) |
 | `details.computePlan` | Planned device per operation, e.g. `{"Neural Engine": 100}` |
 | `details.validationPassed`, `details.validation` | Output check result and description |
-| `details.note` | Test parameters (precision, size, API) |
+| `details.note` | Test parameters (precision, size, API); for Tensor Matmul 4096 and Neural Engine Throughput also the result of every tile size or in-flight count |
 
 Fields that do not apply are omitted. JSON files from earlier versions can still be read.
 

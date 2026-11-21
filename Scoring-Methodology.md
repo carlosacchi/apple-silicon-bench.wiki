@@ -69,7 +69,15 @@ When baselines change, we bump the methodology version and document it in the ch
 | Calibration Method | Median of 5 full-mode runs |
 | Calibration Commit | `d31983e` (v1.4.1) |
 
-## Baseline Reference Values (v1.4.1)
+Later recalibrations, each after a change in how a test measures (same MacBook Air M1, 8 GB, 7-core GPU, median of 5 full-mode runs):
+
+| Version | Baselines | Reason |
+|---------|-----------|--------|
+| v2.4.0 | SIMD Multi | vDSP replaced by per-core NEON |
+| v2.5.0 | AI (CPU, GPU, Neural Engine, Accelerate Matmul) | Placeholders replaced by measured values |
+| v2.6.0 | SIMD (single-core); GPU Compute, Particles, Blur, Edge | Single-core SIMD moved to the NEON kernel; GPU tests timed with GPU timestamps |
+
+## Baseline Reference Values (v1.4.1, updated through v2.6.0)
 
 Baseline values are calibrated from the median of 5 full runs on an M1 MacBook Air (8GB), so the M1 base chip scores ~1000 per category by construction.
 
@@ -79,9 +87,11 @@ Baseline values are calibrated from the median of 5 full runs on an M1 MacBook A
 |------|----------|------|
 | Integer | 1570 | Mops/s |
 | Float | 126.8 | Mops/s |
-| SIMD | 8.84 | GFLOPS |
+| SIMD | 21.50 | GFLOPS (v2.6.0, NEON, median of 5 M1 runs) |
 | Crypto | 1480 | MB/s |
 | Compression | 498.57 | MB/s |
+
+> **Note (v2.6.0)**: SIMD single-core baseline recalibrated to 21.50 GFLOPS (range 21.42-21.66 over 5 runs, 60-second cooldown). The old `vDSP` test (8.84 GFLOPS) copied a 4 MB array on every iteration and was memory-bound, see [Benchmark Details](Benchmark-Details#simd-neon-v260). In the same runs the unchanged tests were within 1% of their baselines (Integer 1566, Float 126.6), except Crypto (1573, +6%) and Compression (487, −2%), so conditions matched the original calibration.
 
 ### CPU Multi-Core (8 cores)
 
@@ -125,14 +135,16 @@ As of v1.4.1, disk baselines measure **actual disk performance** with strict cac
 - Values are lower than NovaBench because we measure real disk I/O, not cache
 - Disk scores use ratio clamping (0.25×–4.0×) to handle SSD variance
 
-### GPU (8-core)
+### GPU (M1, 7-core GPU)
 
-| Test | Baseline | Unit |
-|------|----------|------|
-| Compute | 149.2 | GFLOPS |
-| Particles | 909.74 | Mparts/s |
-| Blur | 1870 | MP/s |
-| Edge | 5410 | MP/s |
+| Test | Baseline | Unit | Range of 5 runs |
+|------|----------|------|-----------------|
+| Compute | 148.52 | GFLOPS | 148.46-148.93 |
+| Particles | 1260.12 | Mparts/s | 1234.88-1263.74 |
+| Blur | 1970.70 | MP/s | 1943.67-1971.09 |
+| Edge | 6164.56 | MP/s | 5814.58-6190.74 |
+
+> **Note (v2.6.0)**: GPU tests are timed with GPU timestamps instead of the CPU clock, so the baselines were recalibrated (were 149.2, 909.74, 1870, 5410). Compute, the longest dispatch, barely changed (−0.5%), which also shows that conditions matched the earlier calibration. The baseline M1 has a 7-core GPU; earlier versions of this page said 8-core. **GPU and Total scores from v2.6.0 are not comparable with earlier versions.**
 
 ## Total Score Weights
 
@@ -189,8 +201,13 @@ Tests marked "info, not scored" appear in the terminal, HTML report and JSON (`"
 
 | Test | Category | M1 value | Unit |
 |------|----------|----------|------|
-| Tensor Matmul (FP16, Metal 4) | AI/ML | 1574 | GFLOPS |
-| Memory Bandwidth | GPU | 57.0 | GB/s |
+| Tensor Matmul (FP16, Metal 4) | AI/ML | 1599 (1574 in v2.5.0) | GFLOPS |
+| Tensor Matmul 4096 (best tile, v2.6.0+) | AI/ML | 1980 (128×64 tile) | GFLOPS |
+| Neural Engine Throughput (v2.6.0+) | AI/ML | 1181 (8 in flight) | IPS |
+| Memory Bandwidth | GPU | 60.1 (57.0 in v2.5.0) | GB/s |
+| DRAM Latency (v2.6.0+) | Memory | 107 | ns |
+
+M1 values from v2.6.0 come from single runs on an idle machine, except Memory Bandwidth (median of the 5 calibration runs).
 
 They will be scored once results from M5/M6 (GPU Neural Accelerators) confirm they behave as expected. When that happens the AI and GPU scores will change again, and the release notes will say so. See [Design Decisions](Design-Decisions#why-they-are-not-scored-yet).
 
@@ -250,6 +267,8 @@ The following scores are **illustrative estimates** based on relative performanc
 M5 Pro and M5 Max values are from v2.2.0 runs, M6 from a v2.3.0 run (all macOS 27.0.1, October 2026, full mode, nominal thermal state throughout). v2.2.0 detected only two of the M6's three core tiers (2P + 4E), so its multi-core tests used 6 of 12 cores (CPU Multi ~1665, Total ~2094).
 
 > **v2.4.0 scoring change:** SIMD Multi now uses NEON and a recalibrated baseline, so CPU Multi-Core and Total change for every chip. The table above predates v2.4.0. Chips with many cores (Pro/Max/Ultra, M6) score higher; M1 stays at ~1000.
+
+> **v2.6.0 scoring change:** single-core SIMD (NEON) and GPU timing (GPU timestamps) were recalibrated, so CPU Single-Core, GPU and Total change for every chip except M1. For reference, v2.5.0 runs (macOS 27.2.1, November 2026, full mode, 1 TB SSD on both) measured M5 Pro 18-core at a Total of 3158-3208 (CPU Single 1886-1921, CPU Multi 4576-4685, GPU 4173-4242) and M6 at 2421 (CPU Single 1804, CPU Multi 2692, GPU 3016). The table will be refreshed with v2.6.0 runs.
 
 **Important Notes:**
 - Multi-core scores scale with core count and power limits

@@ -40,6 +40,15 @@ The machine ID is stored in `~/.osx-bench/machine_id` and is used only for local
 - `system_profiler` for GPU and battery details
 - `ProcessInfo` for thermal state
 
+## System Info in JSON Exports
+
+`osx-bench run --export` writes a `systemInfo` block without the machine ID:
+
+- `chip`, `modelIdentifier`, `osVersion`, `ramGB`, disk fields
+- `coreLevels`: every core tier with the kernel's name and count, e.g. `[{"name": "Super", "count": 6}, {"name": "Performance", "count": 12}]`
+- `coresEfficiency`: cores in tiers the kernel names "Efficiency"; `coresPerformance`: all other cores. Since v2.6.0 a chip without an efficiency tier reports 0 efficiency cores (M5 Pro: 18 + 0). v2.5.0 counted the slowest tier as efficiency cores when none was named so, and exported an M5 Pro as 6 + 12
+- `gpuModel`, `gpuCores` (v2.6.0+): from `system_profiler`, omitted if they cannot be read. Needed to compare GPU results per core, e.g. M5 Pro with 16 or 20 GPU cores, or the M1 MacBook Air with 7 or 8
+
 ## What Is Not Collected
 
 The tool does not read or export:

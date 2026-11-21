@@ -12,6 +12,10 @@ The **AI score** had the same problem until v2.4.0: its baselines were placehold
 
 The AI baselines were placeholders before v2.5.0 and are now real M1 measurements, so every chip's AI score went down by roughly 3x. The Neural Engine test also stopped letting Core ML use the GPU. AI scores from v2.5.0 cannot be compared with earlier ones. The Total Score did not change. See [Scoring Methodology](Scoring-Methodology#ai-baseline-reference-values-v250).
 
+### Why did my CPU Single-Core and GPU scores change with v2.6.0?
+
+Two tests measured the wrong thing and were fixed. Single-core SIMD copied a 4 MB array on every iteration and was limited by memory, so it now runs the same NEON kernel as SIMD Multi. The GPU tests included ~0.14 ms of CPU-side submission latency per dispatch, which hid part of the speed of fast GPUs, so they are now timed on the GPU. Both baselines were recalibrated on M1, which still scores ~1000. Other chips score higher than with v2.5.0, especially in GPU. CPU Single-Core, GPU and Total scores from v2.6.0 cannot be compared with earlier ones; the JSON export now records the version (`metadata.version`). See [Design Decisions](Design-Decisions#measurement-fixes-v260).
+
 ### Why is my score different on each run?
 
 Normal variance of 2-5% is expected due to:
@@ -101,7 +105,7 @@ If Metal is unavailable (for example on Intel Macs), the GPU tests return 0 and 
 
 ### What does "info, not scored" mean?
 
-The test is experimental: it is shown in the terminal, report and JSON, but no score uses it. Tensor Matmul and GPU Memory Bandwidth are in this state until results from M5/M6 confirm they behave as expected. See [Design Decisions](Design-Decisions#experimental-tests-not-scored).
+The test is experimental: it is shown in the terminal, report and JSON, but no score uses it. Tensor Matmul, Tensor Matmul 4096, Neural Engine Throughput, GPU Memory Bandwidth and DRAM Latency are in this state until results from the chips they target confirm they behave as expected. See [Design Decisions](Design-Decisions#experimental-tests-not-scored).
 
 ### Why is Tensor Matmul skipped?
 

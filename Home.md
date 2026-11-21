@@ -39,7 +39,7 @@ osx-bench info --extended
 - Memory bandwidth and latency (pointer-chase) tests
 - Disk sequential and random I/O tests
 - AI/ML tests: Core ML inference on CPU, GPU and Neural Engine (with output check and planned devices), Accelerate matrix multiply, and a separate AI score
-- Experimental, unscored tests: Metal 4 tensor matmul and GPU memory bandwidth
+- Experimental, unscored tests: Metal 4 tensor matmul (2048 and a 4096 tile sweep), Neural Engine throughput with concurrent predictions, GPU memory bandwidth and DRAM latency
 - Thermal state tracking
 - Local HTML report saved to `~/Desktop/OSX-Bench-Reports/`
 

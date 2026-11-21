@@ -40,17 +40,25 @@ Starting from v2.0.0, we follow a **feature-based major versioning** scheme:
 - p50/p95 latency, model load time and skip reasons in reports and JSON
 - Experimental, not scored: Metal 4 tensor matmul (FP16) and GPU memory bandwidth
 
+### v2.6.0 - Measurement Fixes ✅
+- Single-core SIMD uses the NEON kernel of SIMD Multi (the vDSP version copied a 4 MB array on every iteration); `simd` baseline recalibrated on M1
+- Scored GPU tests timed with GPU timestamps; GPU baselines recalibrated on M1
+- JSON exports: run metadata (version, quick mode, passes), GPU model and core count; efficiency cores counted correctly on chips without an efficiency tier
+- Experimental, not scored: Tensor Matmul 4096 (tile sweep), Neural Engine Throughput (concurrent predictions), DRAM Latency (256 MB, one access per cache line); model reload time
+- See [Design Decisions](Design-Decisions#measurement-fixes-v260)
+
 ---
 
 ## Planned Releases
 
-### v2.6.0 - Precision and Robustness
+### v2.7.0 - Precision and Robustness
 **Status**: Planned
 
 - Matrix multiply at several precisions with Metal 4 tensor ops: BF16, INT8, and FP8/FP4 on macOS 27 (each checked on M1 first)
 - Min/max in latency statistics; first-call (kernel compile) time for GPU tests
 - A benchmark that throws no longer stops the run: it is recorded as failed with a reason and the next benchmark runs
-- Score Tensor Matmul and GPU Memory Bandwidth once M5/M6 results confirm them (AI and GPU scores will change; called out in the CHANGELOG)
+- Score Tensor Matmul and GPU Memory Bandwidth once an M4 run (Tensor Matmul), Tensor Matmul 4096 on M5/M6 and a Max chip (bandwidth) confirm them (AI and GPU scores will change; called out in the CHANGELOG)
+- Decide whether DRAM Latency replaces the scored Latency test (Memory score would change)
 
 ---
 
